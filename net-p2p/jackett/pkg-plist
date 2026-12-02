@@ -277,6 +277,7 @@
 %%DATADIR%%/Definitions/houseofdevil.yml
 %%DATADIR%%/Definitions/hqmusic.yml
 %%DATADIR%%/Definitions/hudbt.yml
+%%DATADIR%%/Definitions/huntorrent.yml
 %%DATADIR%%/Definitions/ilcorsaroblu.yml
 %%DATADIR%%/Definitions/ildragonero.yml
 %%DATADIR%%/Definitions/immortuos.yml
@@ -407,7 +408,6 @@
 %%DATADIR%%/Definitions/peeratiko.yml
 %%DATADIR%%/Definitions/peergarden.yml
 %%DATADIR%%/Definitions/peersfm.yml
-%%DATADIR%%/Definitions/periodical.yml
 %%DATADIR%%/Definitions/phoenixproject.yml
 %%DATADIR%%/Definitions/phoenixpt-api.yml
 %%DATADIR%%/Definitions/phoenixpt.yml
@@ -511,6 +511,7 @@
 %%DATADIR%%/Definitions/spiritofrevolution.yml
 %%DATADIR%%/Definitions/sportscora.yml
 %%DATADIR%%/Definitions/sportscult.yml
+%%DATADIR%%/Definitions/sportshd-api.yml
 %%DATADIR%%/Definitions/springsunday.yml
 %%DATADIR%%/Definitions/stellarwinds.yml
 %%DATADIR%%/Definitions/sukebeinyaasi.yml
@@ -531,7 +532,6 @@
 %%DATADIR%%/Definitions/theleachzone-api.yml
 %%DATADIR%%/Definitions/themixingbowl.yml
 %%DATADIR%%/Definitions/thenewfun.yml
-%%DATADIR%%/Definitions/thenewheaven.yml
 %%DATADIR%%/Definitions/theoccult.yml
 %%DATADIR%%/Definitions/theoldschool-api.yml
 %%DATADIR%%/Definitions/thepiratebay.yml
@@ -556,7 +556,6 @@
 %%DATADIR%%/Definitions/torrentbyte.yml
 %%DATADIR%%/Definitions/torrentccf.yml
 %%DATADIR%%/Definitions/torrentclaw.yml
-%%DATADIR%%/Definitions/torrentcore.yml
 %%DATADIR%%/Definitions/torrentdd.yml
 %%DATADIR%%/Definitions/torrentdownload.yml
 %%DATADIR%%/Definitions/torrentdownloads.yml
