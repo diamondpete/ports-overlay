@@ -320,7 +320,8 @@ A run does the following:
 
 1. Finds the newest stable version, within the port's `PORTSCOUT` limits. On
    GitHub it uses releases, or tags if the project has no releases.
-2. Sets the version, drops `PORTREVISION` and runs `make makesum`.
+2. Sets the version, drops `PORTREVISION` and runs `make makesum`. A Cargo port
+   also gets `make cargo-crates-merge`.
 3. Compares what the old and new sources say they require.
 4. Applies `portfmt` to the whole Makefile, then runs `portclippy` and
    `portlint -A`.
@@ -333,8 +334,7 @@ It leaves the edits uncommitted, and prints the commands to finish by hand, if:
 - `-t` failed
 
 It stops early if PyPI renamed the download, if the port sets `GH_TAGNAME` or
-`GH_TUPLE`, if it uses Cargo or Go modules, or if its version comes from another
-file.
+`GH_TUPLE`, if it uses Go modules, or if its version comes from another file.
 
 `-t` builds in the usual `151Ramd64` jail and `HEAD` tree with the `overlay`
 overlay, so it cannot run while another build uses that jail and tree. Like any

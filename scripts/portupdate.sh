@@ -104,7 +104,19 @@ requirements() {
 }
 
 firstArchive() {
-	pmake -V _CKSUMFILES | tr ' ' '\n' | grep -E '\.(tar\.[a-z0-9]+|tgz|zip)$' | head -n 1
+	pmake -V _CKSUMFILES | tr ' ' '\n' | grep -v '^rust/crates/' |
+		grep -E '\.(tar\.[a-z0-9]+|tgz|zip)$' | head -n 1
+}
+
+usesFeature() {
+	pmake -V USES | tr ' ' '\n' | grep -qE "^$1(:|\$)"
+}
+
+quietly() {
+	if ! pmake "$@" > "${tmp}/log" 2>&1; then
+		cat "${tmp}/log" >&2
+		die "make $* failed"
+	fi
 }
 
 # PORTSCOUT is how a maintainer says which versions a port may move to.
@@ -153,11 +165,9 @@ awk -v v="${old}" '/^(PORT|DIST)VERSION=/ && $2 == v { found = 1 } END { exit !f
 if grep -qE '^GH_(TAGNAME|TUPLE)[?+]?=' "${portdir}/Makefile"; then
 	die "${port} sets GH_TAGNAME or GH_TUPLE, which need updating by hand"
 fi
-for use in cargo go; do
-	if pmake -V USES | tr ' ' '\n' | grep -qE "^${use}(:|\$)"; then
-		die "${port} uses ${use}, whose module list needs updating by hand"
-	fi
-done
+if usesFeature go; then
+	die "${port} uses go, whose module list needs updating by hand"
+fi
 
 project=$(pmake -V MASTER_SITES | tr ' ' '\n' |
 	sed -n 's|.*pythonhosted\.org/packages/source/./\([^/]*\)/.*|\1|p' | head -n 1)
@@ -224,20 +234,22 @@ if [ -n "${project}" ]; then
 	jq -r --arg v "${new}" '.releases[$v] // [] | .[] | select(.packagetype == "sdist") | .filename' \
 		"${tmp}/json" > "${tmp}/sdists"
 	[ -s "${tmp}/sdists" ] || die "${from} has no source download for ${new}"
-	pmake -V DISTFILES | tr ' ' '\n' | sed 's/:.*//' > "${tmp}/distfiles"
+	pmake -V DISTFILES | tr ' ' '\n' | sed 's/:.*//; /^rust\/crates\//d' > "${tmp}/distfiles"
 	if ! grep -qxF -f "${tmp}/sdists" "${tmp}/distfiles"; then
 		die "PyPI calls the download $(cat "${tmp}/sdists"), but the port expects" \
 			"$(tr '\n' ' ' < "${tmp}/distfiles")(set DISTNAME)"
 	fi
 fi
 
-if ! pmake makesum > "${tmp}/log" 2>&1; then
-	cat "${tmp}/log" >&2
-	die "make makesum failed"
+quietly makesum
+if usesFeature cargo; then
+	quietly cargo-crates-merge
+	# cargo-crates-merge hides a failed makesum.
+	quietly checksum
 fi
 
 newArchive=$(firstArchive)
-if [ -z "${oldArchive}" ] || [ -z "${newArchive}" ]; then
+if [ -z "${oldArchive}" ] || [ -z "${newArchive}" ] || [ "${oldArchive}" = "${newArchive}" ]; then
 	hold "the old and new sources could not be compared, so check the dependencies"
 else
 	requirements "${oldArchive}" > "${tmp}/old"
