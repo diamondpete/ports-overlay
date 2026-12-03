@@ -300,6 +300,73 @@ applyRequirements() {
 	fi
 }
 
+# Put the variables above the first conditional or target in the order that
+# portclippy prints.  Leaves the file alone if that could change its meaning.
+reorder() {
+	portclippy "${portdir}/Makefile" > "${tmp}/clippy" || :
+	grep -q '^+' "${tmp}/clippy" || return 0
+	awk '
+	FILENAME ~ /\/clippy$/ {
+		if (/^# (Out of order targets|WARNING:|Unknown)/)
+			ended = 1
+		else if (/^#/)
+			block++
+		else if (!ended && /^[+A-Za-z]/) {
+			sub(/^\+/, "")
+			order[++wanted] = $1
+			blockOf[$1] = block
+		}
+		next
+	}
+	tail != "" { tail = tail $0 "\n"; next }
+	continued {
+		text[name] = text[name] $0 "\n"
+		continued = /\\$/
+		next
+	}
+	/^[ \t]*$/ {
+		if (comment != "")
+			{ failed = 1; exit }
+		gap = 1
+		next
+	}
+	/^#/ { comment = comment $0 "\n"; next }
+	/^[A-Za-z][A-Za-z0-9_]*[ \t]*=/ {
+		previous = name
+		name = $0
+		sub(/[ \t]*=.*/, "", name)
+		if ((name in text) || !(name in blockOf))
+			{ failed = 1; exit }
+		text[name] = comment $0 "\n"
+		gapBefore[name] = gap
+		before[name] = previous
+		comment = ""
+		gap = 0
+		continued = /\\$/
+		next
+	}
+	/^[A-Za-z_][A-Za-z0-9_]*[ \t]*[+:?!]=/ { failed = 1; exit }
+	{ tail = (gap ? "\n" : "") comment $0 "\n" }
+	END {
+		if (failed)
+			exit 1
+		last = ""
+		for (i = 1; i <= wanted; i++) {
+			name = order[i]
+			if (!(name in text))
+				continue
+			if (last != "" && (before[name] == last ? gapBefore[name] : blockOf[name] != blockOf[last]))
+				print ""
+			printf "%s", text[name]
+			last = name
+		}
+		printf "%s", tail
+	}' "${tmp}/clippy" "${portdir}/Makefile" > "${tmp}/Makefile" || return 0
+	[ "$(sort "${tmp}/Makefile" | grep .)" = "$(sort "${portdir}/Makefile" | grep .)" ] ||
+		die "reordering the Makefile would have lost lines"
+	cp "${tmp}/Makefile" "${portdir}/Makefile"
+}
+
 # PORTSCOUT is how a maintainer says which versions a port may move to.
 applyPortscout() {
 	cp "$1" "$2"
@@ -445,6 +512,7 @@ else
 fi
 
 portfmt -i "${portdir}/Makefile"
+reorder
 echo "== portclippy"
 portclippy "${portdir}/Makefile" || :
 echo "== portlint -A"
