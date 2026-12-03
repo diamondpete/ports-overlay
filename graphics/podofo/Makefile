@@ -3,7 +3,7 @@ PORTVERSION=	1.1.3
 PORTREVISION=	1
 CATEGORIES=	graphics print
 
-MAINTAINER=	sunpoet@FreeBSD.org
+MAINTAINER=	ports@FreeBSD.org
 COMMENT=	PDF manipulation library and tools
 WWW=		https://podofo.sourceforge.net/ \
 		https://github.com/podofo/podofo
