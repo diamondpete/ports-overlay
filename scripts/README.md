@@ -306,6 +306,7 @@ With no argument it takes the origin of the port you are standing in.
 | Option | Effect |
 | --- | --- |
 | *(none)* | update, commit and write the patch, without building |
+| `-f` | discards unfinished edits to any port in its checkout, for good |
 | `-n` | shows the result, then undoes it |
 | `-t` | runs `poudriere testport` first and commits only if it passes |
 | `-v version` | uses this version instead of the latest one |
@@ -314,7 +315,7 @@ It needs `git`, `jq`, `portfmt`, `portlint` and `pkg`.
 
 It works in its own checkout, `/usr/local/poudriere/portupdate`, so a running
 poudriere never sees the edits. Each run starts from a fresh `origin/HEAD`, and
-refuses to start while the checkout has unfinished edits.
+refuses to start while the checkout has unfinished edits, unless you pass `-f`.
 
 A run does the following:
 
