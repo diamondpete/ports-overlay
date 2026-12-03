@@ -322,13 +322,15 @@ A run does the following:
    GitHub it uses releases, or tags if the project has no releases.
 2. Sets the version, drops `PORTREVISION` and runs `make makesum`. A Cargo port
    also gets `make cargo-crates-merge`.
-3. Compares what the old and new sources say they require.
+3. Compares what the old and new sources say they require. It removes packages
+   that are no longer required from `RUN_DEPENDS`, and raises the Python version
+   in `USES`.
 4. Applies `portfmt` to the whole Makefile, then runs `portclippy` and
    `portlint -A`.
 
 It leaves the edits uncommitted, and prints the commands to finish by hand, if:
 
-- the requirements changed, or could not be compared
+- the requirements changed in any other way, or could not be compared
 - `portlint -A` found an error
 - the port does not use autoplist, or has a `pkg-plist` as well
 - `-t` failed
