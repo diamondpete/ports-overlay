@@ -290,3 +290,52 @@ Running as `nobody` does not supply `USER`. The test phase is launched with
 _TEST_USER!=	id -un
 TEST_ENV=	USER=${_TEST_USER}
 ```
+
+## portupdate.sh
+
+Updates a port in the ports tree to its latest PyPI or GitHub release, commits
+it as `category/port: update to <version>` and writes a `git format-patch`
+against `origin/HEAD` into the current directory:
+
+```sh
+./scripts/portupdate.sh devel/py-pytest-asyncio
+```
+
+With no argument it takes the origin of the port you are standing in.
+
+| Option | Effect |
+| --- | --- |
+| *(none)* | update, commit and write the patch, without building |
+| `-n` | shows the result, then undoes it |
+| `-t` | runs `poudriere testport` first and commits only if it passes |
+| `-v version` | uses this version instead of the latest one |
+
+It needs `git`, `jq`, `portfmt`, `portlint` and `pkg`.
+
+It works in its own checkout, `/usr/local/poudriere/portupdate`, so a running
+poudriere never sees the edits. Each run starts from a fresh `origin/HEAD`, and
+refuses to start while the checkout has unfinished edits.
+
+A run does the following:
+
+1. Finds the newest stable version, within the port's `PORTSCOUT` limits. On
+   GitHub it uses releases, or tags if the project has no releases.
+2. Sets the version, drops `PORTREVISION` and runs `make makesum`.
+3. Compares what the old and new sources say they require.
+4. Applies `portfmt` to the whole Makefile, then runs `portclippy` and
+   `portlint -A`.
+
+It leaves the edits uncommitted, and prints the commands to finish by hand, if:
+
+- the requirements changed, or could not be compared
+- `portlint -A` found an error
+- the port does not use autoplist, or has a `pkg-plist` as well
+- `-t` failed
+
+It stops early if PyPI renamed the download, if the port sets `GH_TAGNAME` or
+`GH_TUPLE`, if it uses Cargo or Go modules, or if its version comes from another
+file.
+
+`-t` builds in the usual `151Ramd64` jail and `HEAD` tree with the `overlay`
+overlay, so it cannot run while another build uses that jail and tree. Like any
+`testport`, it can remove the port's old package until the next bulk run.
