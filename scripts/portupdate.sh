@@ -10,15 +10,17 @@ treesdir=/usr/local/poudriere/ports
 worktree=/usr/local/poudriere/portupdate
 testtree=portupdate
 
+discard=no
 dryRun=no
 runTest=no
 new=
-while getopts ntv: opt; do
+while getopts fntv: opt; do
 	case ${opt} in
+	f)	discard=yes ;;
 	n)	dryRun=yes ;;
 	t)	runTest=yes ;;
 	v)	new=${OPTARG} ;;
-	*)	echo "usage: ${0##*/} [-nt] [-v version] [origin]" >&2; exit 1 ;;
+	*)	echo "usage: ${0##*/} [-fnt] [-v version] [origin]" >&2; exit 1 ;;
 	esac
 done
 shift $((OPTIND - 1))
@@ -402,7 +404,11 @@ if [ ! -e "${worktree}/.git" ]; then
 fi
 if [ -n "$(git -C "${worktree}" status --porcelain)" ]; then
 	git -C "${worktree}" status --short >&2
-	die "${worktree} has unfinished edits; commit or discard them first"
+	[ "${discard}" = yes ] ||
+		die "${worktree} has unfinished edits; commit them, or discard them with -f"
+	echo "Discarding the edits above."
+	git -C "${worktree}" reset -q --hard
+	git -C "${worktree}" clean -fdq
 fi
 git -C "${worktree}" checkout -q --detach origin/HEAD
 [ -f "${portdir}/Makefile" ] || die "no such port: ${port}"
