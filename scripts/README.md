@@ -325,8 +325,8 @@ A run does the following:
 3. Compares what the old and new sources say they require. It removes packages
    that are no longer required from `RUN_DEPENDS`, and raises the Python version
    in `USES`.
-4. Applies `portfmt` to the whole Makefile, then runs `portclippy` and
-   `portlint -A`.
+4. Applies `portfmt` to the whole Makefile, puts its variables in the order
+   `portclippy` asks for, then runs `portclippy` and `portlint -A`.
 
 It leaves the edits uncommitted, and prints the commands to finish by hand, if:
 
