@@ -214,14 +214,14 @@ package set moved, since that is when those lines are most likely stale.
 `shells/powershell/nuget.mk` applies. The first run normalises a few lines that
 had drifted from that order.
 
-## port-test.sh
+## porttest.sh
 
 Builds a port and every dependency `make test` walks through — `FETCH`,
 `EXTRACT`, `PATCH`, `BUILD`, `LIB`, `RUN` and `TEST_DEPENDS` — in a poudriere
 jail, then leaves you in the jail to run `make test` by hand:
 
 ```sh
-./scripts/port-test.sh devel/py-pytest-services
+./scripts/porttest.sh devel/py-pytest-services
 ```
 
 With no argument it takes the origin of the port you are standing in.
@@ -245,7 +245,7 @@ out after the twenty-second watcher timeout. The script writes
 reads last and so wins over `poudriere.conf`, and removes it again on the way
 out. It refuses to run if that file already exists rather than clobber it.
 
-Pass `-r` to stay root instead (`./scripts/port-test.sh -r news/sabnzbd`), for
+Pass `-r` to stay root instead (`./scripts/porttest.sh -r news/sabnzbd`), for
 suites such as permission tests that expect it. The file then holds
 `BUILD_AS_NON_ROOT=no`, which has to be explicit because poudriere defaults to
 non-root whenever `CCACHE_DIR` is unset.
