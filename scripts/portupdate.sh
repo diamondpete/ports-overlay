@@ -76,19 +76,52 @@ requirements() {
 		tar -xOf "${archive}" "${path}" | tr -d '\r' > "${tmp}/${name}"
 		case ${name} in
 		PKG-INFO)
-			grep -E '^Requires-(Dist|Python):' "${tmp}/${name}" | sort || :
+			sed -n -e 's/^Requires-Python: */python /p' \
+				-e '/^Requires-Dist:.*;.*extra *==/s/^Requires-Dist: */extra /p' \
+				-e 's/^Requires-Dist: */run /p' "${tmp}/${name}" | sort
 			;;
 		pyproject.toml)
 			awk '
-			/^\[/ { section = $0; inList = 0 }
-			section ~ /^\[(build-system|project\.optional-dependencies|tool\.poetry\.(dependencies|extras))\]/
-			section !~ /^\[project\]/ { next }
-			inList || /^(dependencies|requires-python)[ \t]*=/ {
-				print
-				if (/\][ \t]*(#.*)?$/)
-					inList = 0
-				else if (/^dependencies/)
-					inList = 1
+			function scan(text,	i, c) {
+				for (i = 1; i <= length(text); i++) {
+					c = substr(text, i, 1)
+					if (quote != "") {
+						if (c == quote) {
+							print kind, item
+							quote = ""
+						} else
+							item = item c
+					} else if (c == "\"" || c == "\047") {
+						quote = c
+						item = ""
+					} else if (c == "#")
+						return
+					else if (c == "]") {
+						kind = ""
+						return
+					}
+				}
+			}
+			kind != "" { scan($0); next }
+			/^\[/ { section = $1; next }
+			/^[ \t]*(#|$)/ { next }
+			section == "[project]" && /^requires-python[ \t]*=/ {
+				sub(/^[^=]*=[ \t]*/, "")
+				gsub(/["\047]|[ \t]*#.*/, "")
+				print "python", $0
+			}
+			section == "[project]" && /^dependencies[ \t]*=/ { kind = "run" }
+			section == "[project.optional-dependencies]" { kind = "extra" }
+			section == "[build-system]" {
+				if (/^requires[ \t]*=/)
+					kind = "build"
+				else
+					print
+			}
+			section ~ /^\[tool\.poetry\.(dependencies|extras)\]/
+			kind != "" {
+				sub(/^[^=]*=[ \t]*\[/, "")
+				scan($0)
 			}' "${tmp}/${name}"
 			;;
 		setup.cfg)
@@ -116,6 +149,154 @@ quietly() {
 	if ! pmake "$@" > "${tmp}/log" 2>&1; then
 		cat "${tmp}/log" >&2
 		die "make $* failed"
+	fi
+}
+
+# The N of a Python requirement that only says >=3.N.
+minimumPython() {
+	echo "$1" | awk -F , '{
+		for (i = 1; i <= NF; i++) {
+			gsub(/[ \t]/, "", $i)
+			if ($i ~ /^>=3\.[0-9]+(\.0)?$/) {
+				split($i, part, ".")
+				minimum = part[2]
+			} else if ($i !~ /^<4(\.0)*$/)
+				exit
+		}
+		print minimum
+	}'
+}
+
+raisePython() {
+	if [ -n "$1" ]; then before=$(minimumPython "$1"); else before=0; fi
+	after=$(minimumPython "$2")
+	if [ -z "${before}" ] || [ -z "${after}" ] || [ "${after}" -lt "${before}" ]; then
+		hold "the Python requirement changed from \"$1\" to \"$2\""
+		return
+	fi
+	oldest=$(pmake -V _PYTHON_VERSIONS | tr ' ' '\n' | sed -n 's/^3\.\([0-9]*\)$/\1/p' |
+		sort -n | head -n 1)
+	[ "${after}" -gt "${oldest}" ] || return 0
+	uses=$(pmake -V USES | tr ' ' '\n' | grep -E '^python(:|$)') || uses=
+	if ! echo "${uses}" | grep -qE '^python(:(3\.[0-9]+\+)?(,?[a-z]+)*)?$'; then
+		hold "USES needs python:3.${after}+"
+		return
+	fi
+	current=$(echo "${uses}" | sed -n 's/.*[:,]3\.\([0-9]*\)+.*/\1/p')
+	[ -z "${current}" ] || [ "${current}" -lt "${after}" ] || return 0
+	awk -v want="3.${after}+" '
+	/^USES[+?]?=/ { inUses = 1 }
+	inUses {
+		if (match($0, /[ \t]python(:[^ \t]*)?([ \t]|$)/)) {
+			start = RSTART
+			rest = substr($0, start + 1)
+			match(rest, /^[^ \t]*/)
+			args = substr(rest, 8, RLENGTH - 7)
+			sub(/3\.[0-9]+\+,?/, "", args)
+			$0 = substr($0, 1, start) "python:" want (args == "" ? "" : "," args) substr(rest, RLENGTH + 1)
+		}
+		inUses = /\\$/
+	}
+	{ print }' "${portdir}/Makefile" > "${tmp}/Makefile"
+	cp "${tmp}/Makefile" "${portdir}/Makefile"
+	if ! pmake -V USES | tr ' ' '\n' | grep -qE "^python:3\.${after}\+(,[a-z]+)*\$"; then
+		hold "USES needs python:3.${after}+"
+	fi
+	if grep -q PYTHON_REL "${portdir}/Makefile"; then
+		hold "the port has PYTHON_REL checks, which python:3.${after}+ may make pointless"
+	fi
+}
+
+# $1 is a normalized name, $2 whether upstream needed it on every platform.
+dropDependency() {
+	pattern=$(echo "$1" | sed 's/-/[-_.]+/g')
+	if ! grep -qiE "\}${pattern}(\[[^]]*\])?[<>=]" "${portdir}/Makefile"; then
+		[ "$2" = sometimes ] || hold "$1 is no longer required, but the port does not list it by that name"
+		return 0
+	fi
+	awk -v name="$1" '
+	function flush(	count, word, i, kept, token) {
+		count = split(joined, word, /[ \t]+/)
+		kept = ""
+		for (i = 1; i <= count; i++) {
+			token = tolower(word[i])
+			sub(/^\$\{python_pkgnameprefix\}/, "", token)
+			sub(/[\[<>=].*/, "", token)
+			gsub(/[-_.]+/, "-", token)
+			if (word[i] != "" && token != name)
+				kept = kept (kept == "" ? "" : " \\\n\t\t") word[i]
+		}
+		if (kept != "")
+			print "RUN_DEPENDS=\t" kept
+		joined = ""
+	}
+	/^\.[ \t]*(if|for)/ { depth++ }
+	/^\.[ \t]*end/ { depth-- }
+	depth == 0 && /^RUN_DEPENDS=/ { inRun = 1; sub(/^RUN_DEPENDS=/, "") }
+	inRun {
+		inRun = /\\$/
+		sub(/\\$/, "")
+		joined = joined " " $0
+		if (!inRun)
+			flush()
+		next
+	}
+	{ print }' "${portdir}/Makefile" > "${tmp}/Makefile"
+	cp "${tmp}/Makefile" "${portdir}/Makefile"
+	if grep -qiE "\}${pattern}(\[[^]]*\])?[<>=]" "${portdir}/Makefile" ||
+		pmake -V RUN_DEPENDS | tr ' ' '\n' | grep -qiE "^py3[0-9]+-${pattern}(\[|[<>=])"; then
+		hold "$1 is no longer required, but the port still mentions it"
+	fi
+}
+
+# Make the requirement changes that need no judgement, and hold for the rest.
+applyRequirements() {
+	diff "${tmp}/old" "${tmp}/new" | grep '^[<>] ' > "${tmp}/changes" || :
+	: > "${tmp}/dropped"
+	: > "${tmp}/python"
+	awk -v dir="${tmp}" '
+	function named(text) {
+		match(text, /^[A-Za-z0-9][A-Za-z0-9._-]*/)
+		text = tolower(substr(text, 1, RLENGTH))
+		gsub(/[-_.]+/, "-", text)
+		return text
+	}
+	FILENAME ~ /\/new$/ {
+		if ($1 == "run" || $1 == "extra" || $1 == "build")
+			wanted[named($2)] = 1
+		else if ($1 != "python")
+			raw = raw "\n" tolower($0)
+		next
+	}
+	$2 == "python" {
+		print $1, substr($0, 10) > (dir "/python")
+		next
+	}
+	$1 == "<" && $2 == "run" && !(named($3) in wanted) && !index(raw, named($3)) {
+		if (!index($0, ";"))
+			gone[named($3)] = "always"
+		else if (!(named($3) in gone))
+			gone[named($3)] = "sometimes"
+		next
+	}
+	{
+		sign = $1 == "<" ? "-" : "+"
+		print sign, substr($0, 3) > (dir "/unhandled")
+	}
+	END {
+		for (name in gone)
+			print name, gone[name] > (dir "/dropped")
+	}' "${tmp}/new" "${tmp}/changes"
+	if [ -s "${tmp}/python" ]; then
+		raisePython "$(sed -n 's/^< //p' "${tmp}/python" | head -n 1)" \
+			"$(sed -n 's/^> //p' "${tmp}/python" | head -n 1)"
+	fi
+	while read -r name when; do
+		dropDependency "${name}" "${when}"
+	done < "${tmp}/dropped"
+	if [ -s "${tmp}/unhandled" ]; then
+		hold "these requirement changes need a person:"
+		sed 's/^/      /' "${tmp}/unhandled" >> "${tmp}/holds"
 	fi
 }
 
@@ -259,7 +440,7 @@ else
 	elif ! diff -u "${tmp}/old" "${tmp}/new" > "${tmp}/diff"; then
 		echo "== requirements"
 		sed 1,2d "${tmp}/diff"
-		hold "the requirements changed, see above"
+		applyRequirements
 	fi
 fi
 
