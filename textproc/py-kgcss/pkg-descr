@@ -1,0 +1,4 @@
+kgcss tokenizes, parses and serializes CSS the way browsers do, with a
+mutable object model of sheets, rules, selectors and values. It also
+matches selectors against lxml and ElementTree trees, rewrites URLs and
+lints stylesheets. calibre uses it to read and edit the CSS in e-books.
