@@ -1,4 +1,4 @@
---- setup/resources.py.orig	2026-10-16 20:23:57 UTC
+--- setup/resources.py.orig	2026-12-04 03:49:29 UTC
 +++ setup/resources.py
 @@ -51,7 +51,9 @@
              shutil.rmtree(self.CA_PATH)
@@ -11,7 +11,7 @@
  
      def verify_ca_certs(self):
          from calibre.utils.https import get_https_resource_securely
-@@ -116,7 +118,7 @@
+@@ -123,7 +125,7 @@
  
  class Resources(Command):  # {{{
      description = 'Compile various needed calibre resources'

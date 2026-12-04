@@ -1,4 +1,4 @@
---- setup/commands.py.orig	2026-11-21 06:05:05 UTC
+--- setup/commands.py.orig	2026-12-04 03:49:29 UTC
 +++ setup/commands.py
 @@ -36,7 +36,6 @@
      'manual',
@@ -8,7 +8,7 @@
      'pot',
      'publish',
      'publish_betas',
-@@ -101,10 +100,6 @@
+@@ -96,10 +95,6 @@
  
  hyphenation = Hyphenation()
  
