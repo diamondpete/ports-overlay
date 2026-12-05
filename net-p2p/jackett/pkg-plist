@@ -440,6 +440,7 @@
 %%DATADIR%%/Definitions/pthome.yml
 %%DATADIR%%/Definitions/ptitzmx.yml
 %%DATADIR%%/Definitions/ptlgs.yml
+%%DATADIR%%/Definitions/ptsbao-api.yml
 %%DATADIR%%/Definitions/ptsbao.yml
 %%DATADIR%%/Definitions/ptskit-api.yml
 %%DATADIR%%/Definitions/ptskit.yml
