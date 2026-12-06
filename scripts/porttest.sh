@@ -61,6 +61,8 @@ if [ "${asRoot}" = yes ]; then
 else
 	echo "BUILD_AS_NON_ROOT=yes" > "${conf}"
 fi
+# TMPFS_BLACKLIST covers only poudriere's own builds, not make test in the shell
+echo "USE_TMPFS=no" >> "${conf}"
 echo "$(echo "${port%%@*}" | tr / _)_SET_FORCE+=NLS" > "${makeconf}"
 
 poudriere bulk -i -j "${jail}" -p "${ptname}" ${overlay:+-O "${overlay}"} ${port} ${depends}

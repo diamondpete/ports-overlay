@@ -245,6 +245,11 @@ out after the twenty-second watcher timeout. The script writes
 reads last and so wins over `poudriere.conf`, and removes it again on the way
 out. It refuses to run if that file already exists rather than clobber it.
 
+The same file sets `USE_TMPFS=no`, so the jail, its `/wrkdirs` and `/tmp` live
+on disk. `TMPFS_BLACKLIST` does not help here: it covers the builds poudriere
+runs itself, while `make test` in the shell uses the jail's own tmpfs, capped
+by `TMPFS_LIMIT`. Large suites such as `www/py-playwright`'s fill that.
+
 Pass `-r` to stay root instead (`./scripts/porttest.sh -r news/sabnzbd`), for
 suites such as permission tests that expect it. The file then holds
 `BUILD_AS_NON_ROOT=no`, which has to be explicit because poudriere defaults to
