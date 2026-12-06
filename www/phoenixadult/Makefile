@@ -1,6 +1,5 @@
 PORTNAME=	phoenixadult
-DISTVERSION=	1.0.0a556
-PORTREVISION=	1
+DISTVERSION=	1.0.0a557
 CATEGORIES=	www
 MASTER_SITES=	https://codeberg.org/PhoenixAdultProvider/PhoenixAdult/archive/
 DISTNAME=	${PA_COMMIT}
@@ -72,7 +71,7 @@ PLIST_FILES=	${DATADIR_REL}/env.sample \
 		${DATADIR_REL}/scripts/rename_studio.py \
 		${DATADIR_REL}/scripts/start-with-tunnel.sh
 
-PA_COMMIT=	90abc9235283b55bd03e70b54bec5b67cdd6f90d
+PA_COMMIT=	453b1ad8c46e39048e66d2780f754a280222c741
 PA_USER=	phoenixadult
 PA_GROUP=	phoenixadult
 
