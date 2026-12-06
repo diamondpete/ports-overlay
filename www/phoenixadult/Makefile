@@ -1,5 +1,6 @@
 PORTNAME=	phoenixadult
 DISTVERSION=	1.0.0a556
+PORTREVISION=	1
 CATEGORIES=	www
 MASTER_SITES=	https://codeberg.org/PhoenixAdultProvider/PhoenixAdult/archive/
 DISTNAME=	${PA_COMMIT}
@@ -12,7 +13,7 @@ WWW=		https://codeberg.org/PhoenixAdultProvider/PhoenixAdult
 LICENSE=	GPLv3+
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
-BUILD_DEPENDS=	${PYTHON_PKGNAMEPREFIX}setuptools>0:devel/py-setuptools@${PY_FLAVOR} \
+BUILD_DEPENDS=	${PYTHON_PKGNAMEPREFIX}setuptools>=61:devel/py-setuptools@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}wheel>0:devel/py-wheel@${PY_FLAVOR}
 RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}argon2-cffi>=23.1:security/py-argon2-cffi@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}babel>=2.16:devel/py-babel@${PY_FLAVOR} \
@@ -21,7 +22,7 @@ RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}argon2-cffi>=23.1:security/py-argon2-cffi@${
 		${PYTHON_PKGNAMEPREFIX}fastapi>=0.115:www/py-fastapi@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}filelock>=3.12:sysutils/py-filelock@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}ftfy>=6.1:textproc/py-ftfy@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}httptools>0:www/py-httptools@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}httptools>=0.8.0:www/py-httptools@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}httpx2>=2.0:www/py-httpx2@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}Jinja2>=3.1:devel/py-Jinja2@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}lxml>=5.0:devel/py-lxml@${PY_FLAVOR} \
@@ -32,22 +33,23 @@ RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}argon2-cffi>=23.1:security/py-argon2-cffi@${
 		${PYTHON_PKGNAMEPREFIX}python-dotenv>=1.0:www/py-python-dotenv@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}python-multipart>=0.0.20:www/py-python-multipart@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}python-slugify>=8.0:textproc/py-python-slugify@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pyyaml>=5.1:devel/py-pyyaml@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}rapidfuzz>=3.10:devel/py-rapidfuzz@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}sqlite3>0:databases/py-sqlite3@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}starlette>=0.40:www/py-starlette@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}text-unidecode>=1.3:converters/py-text-unidecode@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}text2digits>=0.1:textproc/py-text2digits@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}uvicorn>=0.34:www/py-uvicorn@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}uvloop>0:devel/py-uvloop@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}uvloop>=0.15.1:devel/py-uvloop@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}w3lib>=1.21:www/py-w3lib@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}watchfiles>0:devel/py-watchfiles@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}websockets>0:devel/py-websockets@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}watchfiles>=0.20:devel/py-watchfiles@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}websockets>=13.0:devel/py-websockets@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}zxcvbn>=4.4:security/py-zxcvbn@${PY_FLAVOR}
-TEST_DEPENDS=	${PYTHON_PKGNAMEPREFIX}httpx>=0.27:www/py-httpx@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}pytest-asyncio>=0.24:devel/py-pytest-asyncio@${PY_FLAVOR} \
+TEST_DEPENDS=	${PYTHON_PKGNAMEPREFIX}httpx>=0.28.1:www/py-httpx@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pytest-asyncio>=1.5:devel/py-pytest-asyncio@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}pytest-httpx2>=1.0:devel/py-pytest-httpx2@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}pytest>=8.3,1:devel/py-pytest@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}respx>=0.21:www/py-respx@${PY_FLAVOR}
+		${PYTHON_PKGNAMEPREFIX}respx>=0.23.1:www/py-respx@${PY_FLAVOR}
 
 USES=		python:3.13+ shebangfix
 USE_PYTHON=	autoplist cryptography noflavors pep517 pytest
@@ -74,10 +76,11 @@ PA_COMMIT=	90abc9235283b55bd03e70b54bec5b67cdd6f90d
 PA_USER=	phoenixadult
 PA_GROUP=	phoenixadult
 
-OPTIONS_DEFINE=		FACE IMPERSONATE PLAYWRIGHT TUNNEL
+OPTIONS_DEFINE=		CAIROSVG FACE IMPERSONATE PLAYWRIGHT TUNNEL
 OPTIONS_DEFAULT=	FACE IMPERSONATE MAGICKNOX11 TUNNEL
 OPTIONS_RADIO=		MAGICK
 OPTIONS_RADIO_MAGICK=	MAGICKNOX11 MAGICKX11
+CAIROSVG_DESC=		SVG clearLogo rasterization fallback (CairoSVG)
 FACE_DESC=		Face-detection headshot cropping (OpenCV + YuNet)
 IMPERSONATE_DESC=	Cloudflare TLS-fingerprint bypass (curl-impersonate)
 MAGICKNOX11_DESC=	ImageMagick7 without X11
@@ -86,14 +89,15 @@ MAGICK_DESC=		SVG clearLogo rasterization (librsvg + ImageMagick)
 PLAYWRIGHT_DESC=	JS / AWS-WAF bypass via Playwright (needs a browser)
 TUNNEL_DESC=		Cloudflare quick tunnel at boot (rc.conf phoenixadult_tunnel_enable)
 
-FACE_RUN_DEPENDS=		${PYTHON_PKGNAMEPREFIX}numpy>0:math/py-numpy@${PY_FLAVOR} \
-				${PYTHON_PKGNAMEPREFIX}opencv-python-headless>0:graphics/py-opencv-python-headless@${PY_FLAVOR}
-IMPERSONATE_RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}curl-cffi>0:ftp/py-curl-cffi@${PY_FLAVOR}
+CAIROSVG_RUN_DEPENDS=		${PYTHON_PKGNAMEPREFIX}cairosvg>0:graphics/py-cairosvg@${PY_FLAVOR}
+FACE_RUN_DEPENDS=		${PYTHON_PKGNAMEPREFIX}numpy>=1.24:math/py-numpy@${PY_FLAVOR} \
+				${PYTHON_PKGNAMEPREFIX}opencv-python-headless>=4.8:graphics/py-opencv-python-headless@${PY_FLAVOR}
+IMPERSONATE_RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}curl-cffi>=0.7:ftp/py-curl-cffi@${PY_FLAVOR}
 MAGICKNOX11_RUN_DEPENDS=	magick:graphics/ImageMagick7@nox11 \
 				rsvg-convert:graphics/librsvg2-rust
 MAGICKX11_RUN_DEPENDS=		magick:graphics/ImageMagick7@x11 \
 				rsvg-convert:graphics/librsvg2-rust
-PLAYWRIGHT_RUN_DEPENDS=		${PYTHON_PKGNAMEPREFIX}playwright>0:www/py-playwright@${PY_FLAVOR}
+PLAYWRIGHT_RUN_DEPENDS=		${PYTHON_PKGNAMEPREFIX}playwright>=1.40:www/py-playwright@${PY_FLAVOR}
 TUNNEL_RUN_DEPENDS=		cloudflared:net/cloudflared
 
 post-extract:
@@ -102,7 +106,7 @@ post-extract:
 post-install:
 	@${MKDIR} ${STAGEDIR}${DATADIR} ${STAGEDIR}${DATADIR}/scripts
 	${INSTALL_SCRIPT} ${WRKDIR}/phoenixadult-run ${STAGEDIR}${DATADIR}/phoenixadult-run
-	${INSTALL_DATA} ${FILESDIR}/phoenixadult.env.sample ${STAGEDIR}${DATADIR}/env.sample
+	${INSTALL_DATA} ${WRKSRC}/.env.example ${STAGEDIR}${DATADIR}/env.sample
 	${INSTALL_SCRIPT} ${WRKSRC}/scripts/maintenance/rename_studio.py ${STAGEDIR}${DATADIR}/scripts/
 	${INSTALL_SCRIPT} ${WRKSRC}/scripts/maintenance/find_artwork_mismatches.py ${STAGEDIR}${DATADIR}/scripts/
 	${INSTALL_SCRIPT} ${WRKSRC}/scripts/maintenance/rebuild_from_bundles.py ${STAGEDIR}${DATADIR}/scripts/
