@@ -28,11 +28,15 @@ not work on FreeBSD):
      # cd /var/db/phoenixadult
      # printf 'PLAYWRIGHT_BROWSER=firefox\nPLAYWRIGHT_BROWSERS_PATH=/var/db/phoenixadult/ms-playwright\n' >> .env
      # su -m %%PA_USER%% -c 'env PLAYWRIGHT_NODEJS_PATH=%%LOCALBASE%%/bin/node PLAYWRIGHT_BROWSERS_PATH=/var/db/phoenixadult/ms-playwright %%PYTHON_CMD%% -m playwright install firefox'
-     # su -m %%PA_USER%% -c 'env PLAYWRIGHT_NODEJS_PATH=%%LOCALBASE%%/bin/node %%PYTHON_CMD%% -m phoenixadult playwright-check'
+     # su -m %%PA_USER%% -c 'env HOME=/var/db/phoenixadult PLAYWRIGHT_NODEJS_PATH=%%LOCALBASE%%/bin/node %%PYTHON_CMD%% -m phoenixadult playwright-check'
 
    The last command should print an HTTP status. The same check is the
-   Test Playwright button under Config > Scraping > HTTP Bypass. The rc
-   script sets PLAYWRIGHT_NODEJS_PATH for the service itself.
+   Test Playwright button under Config > Scraping > HTTP Bypass. The
+   service launcher sets HOME and PLAYWRIGHT_NODEJS_PATH itself.
+
+   In a jail, the host loads linux64 and the jail needs linprocfs on
+   /compat/linux/proc and linsysfs on /compat/linux/sys (allow_mount,
+   allow_mount_linprocfs, allow_mount_linsysfs, enforce_statfs=1).
 
 Uninstalling leaves /var/db/phoenixadult (config + caches) and the "%%PA_USER%%"
 account in place. Remove them by hand if you no longer need the data.

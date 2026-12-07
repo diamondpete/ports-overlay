@@ -10,5 +10,12 @@
 PATH="/usr/local/bin:/usr/local/sbin:${PATH}"
 export PATH
 
+# su -m keeps root's HOME, which the service user cannot read; Firefox then
+# fails with "Could not find profile folder". py-playwright also ships no
+# bundled Node.js, so its driver needs node's path.
+HOME="${PHOENIXADULT_DIR}"
+PLAYWRIGHT_NODEJS_PATH="%%LOCALBASE%%/bin/node"
+export HOME PLAYWRIGHT_NODEJS_PATH
+
 cd "${PHOENIXADULT_DIR}" || exit 1
 exec %%PYTHON_CMD%% -m phoenixadult.main

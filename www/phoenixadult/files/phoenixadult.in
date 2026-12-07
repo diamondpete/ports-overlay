@@ -83,8 +83,6 @@ vpnwatch_pidfile="${piddir}/vpnwatch.pid"
 # Exported so the launcher (run as the service user) inherits them.
 export PHOENIXADULT_DIR="${phoenixadult_dir}"
 export PORT="${phoenixadult_port}"
-# py-playwright ships no bundled Node.js; its driver needs this to find node.
-export PLAYWRIGHT_NODEJS_PATH="%%LOCALBASE%%/bin/node"
 
 # Because phoenixadult_user is set, rc.subr(8) drops privileges to that user
 # (via su -m) before running the command -- no daemon -u or chroot needed. su -m
