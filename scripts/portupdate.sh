@@ -89,6 +89,8 @@ requirements() {
 					c = substr(text, i, 1)
 					if (quote != "") {
 						if (c == quote) {
+							if (kind == "extra")
+								item = item (index(item, ";") ? " and " : "; ") "extra == \"" group "\""
 							print kind, item
 							quote = ""
 						} else
@@ -113,7 +115,12 @@ requirements() {
 				print "python", $0
 			}
 			section == "[project]" && /^dependencies[ \t]*=/ { kind = "run" }
-			section == "[project.optional-dependencies]" { kind = "extra" }
+			section == "[project.optional-dependencies]" {
+				kind = "extra"
+				group = $0
+				sub(/[ \t]*=.*/, "", group)
+				gsub(/["\047]/, "", group)
+			}
 			section == "[build-system]" {
 				if (/^requires[ \t]*=/)
 					kind = "build"
@@ -256,12 +263,31 @@ applyRequirements() {
 	diff "${tmp}/old" "${tmp}/new" | grep '^[<>] ' > "${tmp}/changes" || :
 	: > "${tmp}/dropped"
 	: > "${tmp}/python"
+	: > "${tmp}/tests"
 	awk -v dir="${tmp}" '
 	function named(text) {
 		match(text, /^[A-Za-z0-9][A-Za-z0-9._-]*/)
 		text = tolower(substr(text, 1, RLENGTH))
 		gsub(/[-_.]+/, "-", text)
 		return text
+	}
+	# What an extra is for: "test", "tool" (linters, docs, dev), or "" (a feature).
+	function purpose(line) {
+		if (!match(line, /extra *== *["\047][^"\047]+/))
+			return ""
+		line = tolower(substr(line, RSTART, RLENGTH))
+		sub(/^extra *== *["\047]/, "", line)
+		gsub(/[-_.]+/, "-", line)
+		if (line ~ /^(test|tests|testing)$/)
+			return "test"
+		if (line ~ /^(check|checks|lint|linting|style|format|formatting|quality|typing|types|mypy|docs?|documentation|dev|develop|development)$/)
+			return "tool"
+		return ""
+	}
+	FILENAME ~ /\/old$/ {
+		if ($1 == "extra" && purpose($0) == "test")
+			tested[named($2)] = 1
+		next
 	}
 	FILENAME ~ /\/new$/ {
 		if ($1 == "run" || $1 == "extra" || $1 == "build")
@@ -281,6 +307,12 @@ applyRequirements() {
 			gone[named($3)] = "sometimes"
 		next
 	}
+	$2 == "extra" && purpose($0) == "tool" { next }
+	$2 == "extra" && purpose($0) == "test" {
+		if ($1 == ">" && !(named($3) in tested))
+			print named($3) > (dir "/tests")
+		next
+	}
 	{
 		sign = $1 == "<" ? "-" : "+"
 		print sign, substr($0, 3) > (dir "/unhandled")
@@ -288,7 +320,7 @@ applyRequirements() {
 	END {
 		for (name in gone)
 			print name, gone[name] > (dir "/dropped")
-	}' "${tmp}/new" "${tmp}/changes"
+	}' "${tmp}/old" "${tmp}/new" "${tmp}/changes"
 	if [ -s "${tmp}/python" ]; then
 		raisePython "$(sed -n 's/^< //p' "${tmp}/python" | head -n 1)" \
 			"$(sed -n 's/^> //p' "${tmp}/python" | head -n 1)"
@@ -296,6 +328,14 @@ applyRequirements() {
 	while read -r name when; do
 		dropDependency "${name}" "${when}"
 	done < "${tmp}/dropped"
+	testDepends=$(pmake -V TEST_DEPENDS | tr ' ' '\n')
+	if [ -n "${testDepends}" ]; then
+		sort -u "${tmp}/tests" | while read -r name; do
+			pattern=$(echo "${name}" | sed 's/-/[-_.]+/g')
+			echo "${testDepends}" | grep -qiE "^py3[0-9]+-${pattern}[<>=]" ||
+				hold "upstream's tests now use ${name}, which TEST_DEPENDS lacks"
+		done
+	fi
 	if [ -s "${tmp}/unhandled" ]; then
 		hold "these requirement changes need a person:"
 		sed 's/^/      /' "${tmp}/unhandled" >> "${tmp}/holds"
