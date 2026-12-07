@@ -17,10 +17,21 @@ PhoenixAdult has been installed.
    Then browse to http://<host>:3000/config for the web UI.
    Logs: /var/db/phoenixadult/logs/agent.log
 
-The optional feature extras (face cropping = opencv, the Impersonate
-bypass = curl_cffi, Playwright) depend on packages that are not in the
-ports tree; they stay disabled. To use them, install those packages
-into a virtualenv yourself -- the features no-op gracefully when absent.
+Optional features are port options: FACE (headshot cropping),
+IMPERSONATE (Cloudflare bypass), PLAYWRIGHT (JS / AWS-WAF bypass),
+CAIROSVG (SVG logos) and TUNNEL. A feature whose option is off is skipped.
+
+PLAYWRIGHT needs the Linuxulator and a Firefox download (Chromium does
+not work on FreeBSD):
+
+     # sysrc linux_enable=YES && service linux start
+     # cd /var/db/phoenixadult
+     # printf 'PLAYWRIGHT_BROWSER=firefox\nPLAYWRIGHT_BROWSERS_PATH=/var/db/phoenixadult/ms-playwright\n' >> .env
+     # su -m %%PA_USER%% -c 'env PLAYWRIGHT_BROWSERS_PATH=/var/db/phoenixadult/ms-playwright %%PYTHON_CMD%% -m playwright install firefox'
+     # su -m %%PA_USER%% -c '%%PYTHON_CMD%% -m phoenixadult playwright-check'
+
+   The last command should print an HTTP status. The same check is the
+   Test Playwright button under Config > Scraping > HTTP Bypass.
 
 Uninstalling leaves /var/db/phoenixadult (config + caches) and the "%%PA_USER%%"
 account in place. Remove them by hand if you no longer need the data.
