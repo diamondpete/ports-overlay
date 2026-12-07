@@ -1,5 +1,6 @@
 PORTNAME=	phoenixadult
 DISTVERSION=	1.0.0a558
+PORTREVISION=	1
 CATEGORIES=	www
 MASTER_SITES=	https://codeberg.org/PhoenixAdultProvider/PhoenixAdult/archive/
 DISTNAME=	${PA_COMMIT}
