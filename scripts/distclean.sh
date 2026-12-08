@@ -1,41 +1,40 @@
 #!/bin/sh
-# Delete distfiles no port in the tree or the overlay still lists in distinfo.
+# Run poudriere distclean on the tree without losing the overlay's distfiles.
 set -eu
 
 ptname=HEAD
 overlay=overlay
 treesdir=/usr/local/poudriere/ports
+hide=.overlay-keep.
 
-remove=no
-while getopts p:y opt; do
+flags=
+while getopts np:y opt; do
 	case ${opt} in
+	n|y)	flags="${flags} -${opt}" ;;
 	p)	ptname=${OPTARG} ;;
-	y)	remove=yes ;;
-	*)	echo "usage: ${0##*/} [-y] [-p tree]" >&2; exit 1 ;;
+	*)	echo "usage: ${0##*/} [-ny] [-p tree]" >&2; exit 1 ;;
 	esac
 done
 
 . /usr/local/etc/poudriere.conf
 cache=${DISTFILES_CACHE%/}
 
-keep=$(mktemp)
-stale=$(mktemp)
-doomed=$(mktemp)
-trap 'rm -f "${keep}" "${stale}" "${doomed}"' EXIT HUP INT TERM
+restore() {
+	find -x "${cache}/" -type f -name "${hide}*" | while read -r f; do
+		mv "${f}" "${f%/*}/${f##*/"${hide}"}"
+	done
+}
 
-# poudriere distclean cannot read the overlay (it has no Mk/), so its distinfo
-# files are read directly; SIZE lines already carry any DIST_SUBDIR.
-awk -v cache="${cache}" '/^SIZE/ { print cache "/" substr($2, 2, length($2) - 2) }' \
-	"${treesdir}/${overlay}"/*/*/distinfo* | sort -u > "${keep}"
-poudriere distclean -n -a -p "${ptname}" | grep "^${cache}/" | sort -u > "${stale}"
+# poudriere distclean cannot read the overlay (it has no Mk/) but skips
+# dotfiles, so the overlay's distfiles are renamed out of its sight for the run.
+restore
+trap restore EXIT
+trap 'exit 1' HUP INT TERM
+awk '/^SIZE/ { print substr($2, 2, length($2) - 2) }' \
+	"${treesdir}/${overlay}"/*/*/distinfo* | sort -u | while read -r f; do
+	if [ -f "${cache}/${f}" ]; then
+		mv "${cache}/${f}" "$(dirname "${cache}/${f}")/${hide}${f##*/}"
+	fi
+done
 
-comm -12 "${stale}" "${keep}" | sed 's/^/kept for the overlay: /'
-comm -23 "${stale}" "${keep}" > "${doomed}"
-if [ "${remove}" = yes ]; then
-	xargs rm -f < "${doomed}"
-	find -x "${cache}/" -type d -mindepth 1 -empty -delete
-	echo "removed $(wc -l < "${doomed}") distfiles"
-else
-	cat "${doomed}"
-	echo "$(wc -l < "${doomed}") distfiles would be removed; rerun with -y to remove them"
-fi
+poudriere distclean -a -p "${ptname}" ${flags}

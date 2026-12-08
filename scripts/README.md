@@ -352,18 +352,22 @@ overlay, so it cannot run while another build uses that jail and tree. Like any
 
 ## distclean.sh
 
-Deletes distfiles that no port lists in its `distinfo` any more, in either the
-`HEAD` tree or the overlay. Run it as root on the poudriere host:
+Runs `poudriere distclean -a` on the `HEAD` tree without deleting the
+distfiles of overlay ports. Run it as root on the poudriere host:
 
 ```sh
-./scripts/distclean.sh       # list what would go
-./scripts/distclean.sh -y    # remove it
+distclean       # poudriere lists the stale files and asks before removing them
+distclean -n    # list only
+distclean -y    # remove without asking
 ```
 
-`-p tree` picks another tree, e.g. `-p 2026Q4`.
+`-n` and `-y` go straight to poudriere; `-p tree` picks another tree, e.g.
+`-p 2026Q4`. Expect about 12 minutes, most of it poudriere reading the tree.
 
 `poudriere distclean -p overlay` cannot read the overlay, which has no `Mk/`,
 and without the overlay it would delete the distfiles of every overlay port
-that is ahead of the tree. The script takes poudriere's stale list for the tree,
-keeps whatever an overlay `distinfo` names, and prints those as
-`kept for the overlay`. Most of its 12-odd minutes is poudriere reading the tree.
+that is ahead of the tree. poudriere ignores dotfiles, so for the run the
+script renames each distfile an overlay `distinfo` lists to
+`.overlay-keep.<name>`, and renames it back on exit. A run that was killed
+outright leaves them renamed; the next run restores them first. A bulk build
+running at the same time can re-fetch a hidden distfile, which is harmless.
