@@ -349,3 +349,21 @@ It stops early if PyPI renamed the download, if the port sets `GH_TAGNAME` or
 `-t` builds in the usual `151Ramd64` jail and `HEAD` tree with the `overlay`
 overlay, so it cannot run while another build uses that jail and tree. Like any
 `testport`, it can remove the port's old package until the next bulk run.
+
+## distclean.sh
+
+Deletes distfiles that no port lists in its `distinfo` any more, in either the
+`HEAD` tree or the overlay. Run it as root on the poudriere host:
+
+```sh
+./scripts/distclean.sh       # list what would go
+./scripts/distclean.sh -y    # remove it
+```
+
+`-p tree` picks another tree, e.g. `-p 2026Q4`.
+
+`poudriere distclean -p overlay` cannot read the overlay, which has no `Mk/`,
+and without the overlay it would delete the distfiles of every overlay port
+that is ahead of the tree. The script takes poudriere's stale list for the tree,
+keeps whatever an overlay `distinfo` names, and prints those as
+`kept for the overlay`. Most of its 12-odd minutes is poudriere reading the tree.
