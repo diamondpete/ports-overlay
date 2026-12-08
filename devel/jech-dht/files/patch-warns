@@ -63,7 +63,7 @@
  
  #define CHECK(ptr, len)                                                 \
 -    if(((unsigned char*)ptr) + (len) > (buf) + (buflen)) goto overflow;
-+    if(((const unsigned char*)ptr) + (len) > (buf) + (buflen)) goto overflow;
++    if((len) > (buf) + (buflen) - (const unsigned char*)(ptr)) goto overflow;
  
      p = dht_memmem(buf, buflen, "1:t", 3);
 @@ -2914,5 +2914,5 @@
