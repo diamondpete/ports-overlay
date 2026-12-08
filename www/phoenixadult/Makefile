@@ -1,5 +1,6 @@
 PORTNAME=	phoenixadult
 DISTVERSION=	1.0.0a560
+PORTREVISION=	1
 CATEGORIES=	www
 MASTER_SITES=	https://codeberg.org/PhoenixAdultProvider/PhoenixAdult/archive/
 DISTNAME=	${PA_COMMIT}
@@ -85,7 +86,7 @@ IMPERSONATE_DESC=	Cloudflare TLS-fingerprint bypass (curl-impersonate)
 MAGICKNOX11_DESC=	ImageMagick7 without X11
 MAGICKX11_DESC=		ImageMagick7 with X11
 MAGICK_DESC=		SVG clearLogo rasterization (librsvg + ImageMagick)
-PLAYWRIGHT_DESC=	JS / AWS-WAF bypass via Playwright (needs a browser)
+PLAYWRIGHT_DESC=	JS / AWS-WAF bypass via Playwright and native Chromium
 TUNNEL_DESC=		Cloudflare quick tunnel at boot (rc.conf phoenixadult_tunnel_enable)
 
 CAIROSVG_RUN_DEPENDS=		${PYTHON_PKGNAMEPREFIX}cairosvg>0:graphics/py-cairosvg@${PY_FLAVOR}
@@ -96,7 +97,8 @@ MAGICKNOX11_RUN_DEPENDS=	magick:graphics/ImageMagick7@nox11 \
 				rsvg-convert:graphics/librsvg2-rust
 MAGICKX11_RUN_DEPENDS=		magick:graphics/ImageMagick7@x11 \
 				rsvg-convert:graphics/librsvg2-rust
-PLAYWRIGHT_RUN_DEPENDS=		${PYTHON_PKGNAMEPREFIX}playwright>=1.40:www/py-playwright@${PY_FLAVOR}
+PLAYWRIGHT_RUN_DEPENDS=		chrome:www/chromium \
+				${PYTHON_PKGNAMEPREFIX}playwright>=1.40:www/py-playwright@${PY_FLAVOR}
 TUNNEL_RUN_DEPENDS=		cloudflared:net/cloudflared
 
 post-extract:

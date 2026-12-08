@@ -16,6 +16,11 @@ export PATH
 HOME="${PHOENIXADULT_DIR}"
 PLAYWRIGHT_NODEJS_PATH="%%LOCALBASE%%/bin/node"
 export HOME PLAYWRIGHT_NODEJS_PATH
+# Playwright's own Chromium is a Linux build; the native port is patched for FreeBSD.
+if [ -x "%%LOCALBASE%%/bin/chrome" ]; then
+	PLAYWRIGHT_CHROMIUM_PATH="%%LOCALBASE%%/bin/chrome"
+	export PLAYWRIGHT_CHROMIUM_PATH
+fi
 
 cd "${PHOENIXADULT_DIR}" || exit 1
 exec %%PYTHON_CMD%% -m phoenixadult.main
