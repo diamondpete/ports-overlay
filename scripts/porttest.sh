@@ -10,12 +10,16 @@ treesdir=/usr/local/poudriere/ports
 poudriered=/usr/local/etc/poudriere.d
 
 asRoot=no
-while getopts op:r opt; do
+setForce=NLS
+unsetForce=
+while getopts op:rs:u: opt; do
 	case ${opt} in
 	o)	overlay=overlay ;;
 	p)	ptname=${OPTARG} ;;
 	r)	asRoot=yes ;;
-	*)	echo "usage: ${0##*/} [-or] [-p tree] [origin]" >&2; exit 1 ;;
+	s)	setForce="${setForce} ${OPTARG}" ;;
+	u)	unsetForce="${unsetForce:+${unsetForce} }${OPTARG}" ;;
+	*)	echo "usage: ${0##*/} [-or] [-p tree] [-s option] [-u option] [origin]" >&2; exit 1 ;;
 	esac
 done
 shift $((OPTIND - 1))
@@ -26,6 +30,7 @@ else
 	port=$1
 fi
 
+portvar=$(echo "${port%%@*}" | tr / _)
 portsdir=${treesdir}/${ptname}
 portdir=${portsdir}/${port%%@*}
 if [ -n "${overlay}" ] && [ -d "${treesdir}/${overlay}/${port%%@*}" ]; then
@@ -35,8 +40,10 @@ fi
 # make test runs every phase from fetch, so the shell needs all of their deps.
 # Entries are pattern:origin[:target]; keep the origin, never a trailing target.
 # PORTSDIR points an overlay port at the tree it overlays, which holds Mk/.
-dependsRaw=$(make -C "${portdir}" PORTSDIR="${portsdir}" -VFETCH_DEPENDS -VEXTRACT_DEPENDS \
-	-VPATCH_DEPENDS -VBUILD_DEPENDS -VLIB_DEPENDS -VRUN_DEPENDS -VTEST_DEPENDS)
+dependsRaw=$(make -C "${portdir}" PORTSDIR="${portsdir}" \
+	"${portvar}_SET_FORCE=${setForce}" "${portvar}_UNSET_FORCE=${unsetForce}" \
+	-VFETCH_DEPENDS -VEXTRACT_DEPENDS -VPATCH_DEPENDS -VBUILD_DEPENDS \
+	-VLIB_DEPENDS -VRUN_DEPENDS -VTEST_DEPENDS)
 # The jail's WITH_CCACHE_BUILD adds devel/ccache, which the host make cannot see.
 depends=$(echo ${dependsRaw} devel/ccache | tr ' ' '\n' | cut -d: -f2 | sort -u)
 
@@ -46,8 +53,9 @@ depends=$(echo ${dependsRaw} devel/ccache | tr ' ' '\n' | cut -d: -f2 | sort -u)
 # CCACHE_DIR set, poudriere.conf needs CCACHE_DIR_NON_ROOT_SAFE=yes (see
 # scripts/README.md).  -r pins root instead.
 conf=${poudriered}/${jail}-${ptname}-poudriere.conf
-# NLS is forced on for the port under test only, so translation tests have a
-# locale to load; _SET_FORCE outranks saved options, dependencies keep theirs.
+# For the port under test only, NLS (so translation tests have a locale) and -s
+# options are forced on and -u options off; _SET_FORCE and _UNSET_FORCE outrank
+# saved options, dependencies keep theirs.
 makeconf=${poudriered}/${jail}-${ptname}-make.conf
 for f in "${conf}" "${makeconf}"; do
 	if [ -e "${f}" ]; then
@@ -63,7 +71,10 @@ else
 fi
 # TMPFS_BLACKLIST covers only poudriere's own builds, not make test in the shell
 echo "USE_TMPFS=no" >> "${conf}"
-echo "$(echo "${port%%@*}" | tr / _)_SET_FORCE+=NLS" > "${makeconf}"
+echo "${portvar}_SET_FORCE+=${setForce}" > "${makeconf}"
+if [ -n "${unsetForce}" ]; then
+	echo "${portvar}_UNSET_FORCE+=${unsetForce}" >> "${makeconf}"
+fi
 
 # bulk -C cleans every origin it is given, so the port is rebuilt on its own first
 poudriere bulk -C -j "${jail}" -p "${ptname}" ${overlay:+-O "${overlay}"} ${port}

@@ -237,6 +237,17 @@ The dependencies are reused from the repository.
 | `-o` | adds the `overlay` overlay (`-O overlay`) |
 | `-p tree` | uses the `tree` ports tree, e.g. `-p 2026Q4` |
 | `-r` | stays root, see below |
+| `-s option` | forces `option` on for the port under test; repeatable |
+| `-u option` | forces `option` off for the port under test; repeatable |
+
+`-s` and `-u` go into the per-run make.conf as `_SET_FORCE` and
+`_UNSET_FORCE`, which outrank saved options, and into the dependency lookup, so
+the jail gets the dependencies of that option set. To test
+`www/py-playwright`'s downloaded Linux Chromium instead of www/chromium:
+
+```sh
+./scripts/porttest.sh -o -s LINUX -u NATIVE www/py-playwright
+```
 
 Dependencies are read from the overlay's copy of the port when `-o` is given
 and the overlay has one, otherwise from the tree under
