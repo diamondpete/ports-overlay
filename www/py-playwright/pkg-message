@@ -1,21 +1,21 @@
 [
 { type: install
   message: <<EOM
-You installed playwright: API to automate web browsers.
+With the CHROMIUM option set, Chromium runs www/chromium:
+  browser = p.chromium.launch()
 
-playright expects Linuxlator to be initialized because it
-downloads and runs Linux binaries for web browsers and
-ffmpeg.
-playwright is known to work with linux_base-rl9.
+With the LINUX option set, run 'playwright install firefox'. It downloads a
+Linux Firefox, which runs under the linuxulator: load linux64 on the host
+and mount linprocfs on /compat/linux/proc and linsysfs on /compat/linux/sys.
+A jail mounts them itself only with allow.mount, allow.mount.linprocfs,
+allow.mount.linsysfs and enforce_statfs below 2. Firefox also needs HOME set
+to a directory the launching user owns.
 
-playright is supposed to work with 3 browsers: Chrome, Firefox, WebKit.
-
-Chrome is currently broken: https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=289285
+Playwright's downloaded Linux Chromium does not run on CPUs with AVX-512 or AMX.
 WebKit is also broken due to missing dependencies.
 
-You are expected to run the command 'playwright install' to download
-browser binaries before you can use playwright.
-
+With the FFMPEG option, video recording runs multimedia/ffmpeg and
+'playwright install ffmpeg' does nothing.
 EOM
 }
 ]

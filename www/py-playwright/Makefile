@@ -1,12 +1,8 @@
 PORTNAME=	playwright
-DISTVERSIONPREFIX=	v
-DISTVERSION=	1.58.0
+DISTVERSION=	1.65.3
 CATEGORIES=	www python
-#MASTER_SITES=	PYPI # no tarball
-MASTER_SITES+=	https://cdn.playwright.dev/builds/driver/:driver # zip archive with JS scripts called "driver" are bundled with the Python module
+MASTER_SITES=	PYPI
 PKGNAMEPREFIX=	${PYTHON_PKGNAMEPREFIX}
-DISTFILES=	playwright-${DISTVERSION}-linux.zip:driver
-EXTRACT_ONLY=	${DISTNAME}${EXTRACT_SUFX} # do not extract the JS scripts archive
 
 MAINTAINER=	yuri@FreeBSD.org
 COMMENT=	High-level API to automate web browsers
@@ -18,8 +14,7 @@ LICENSE_FILE=	${WRKSRC}/LICENSE
 
 BUILD_DEPENDS=	${PY_SETUPTOOLS} \
 		${PYTHON_PKGNAMEPREFIX}setuptools-scm>=0:devel/py-setuptools-scm@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}wheel>=0.45.1:devel/py-wheel@${PY_FLAVOR} \
-		curl:ftp/curl
+		${PYTHON_PKGNAMEPREFIX}wheel>=0.45.1:devel/py-wheel@${PY_FLAVOR}
 LINUX_DEPENDS=	linux-${LINUX_BASE}-alsa-lib>0:audio/linux-${LINUX_BASE}-alsa-lib \
 		linux-${LINUX_BASE}-at-spi2-atk>0:accessibility/linux-${LINUX_BASE}-at-spi2-atk \
 		linux-${LINUX_BASE}-atk>0:accessibility/linux-${LINUX_BASE}-atk \
@@ -33,38 +28,92 @@ LINUX_DEPENDS=	linux-${LINUX_BASE}-alsa-lib>0:audio/linux-${LINUX_BASE}-alsa-lib
 		linux-${LINUX_BASE}-nss>0:security/linux-${LINUX_BASE}-nss \
 		linux-${LINUX_BASE}-pango>0:x11-toolkits/linux-${LINUX_BASE}-pango
 RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}greenlet>=3.1.1:devel/py-greenlet@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}pyee>=13:devel/py-pyee@${PY_FLAVOR}
-RUN_DEPENDS+=	node24>0:www/node24 \
-		${LINUX_DEPENDS}
+		node24>0:www/node24
+TEST_DEPENDS=	${PYTHON_PKGNAMEPREFIX}asyncio-atexit>0:devel/py-asyncio-atexit@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}autobahn>0:www/py-autobahn@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}cryptography>0:security/py-cryptography@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pillow>0:graphics/py-pillow@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pixelmatch>0:graphics/py-pixelmatch@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pyee>0:devel/py-pyee@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pyopenssl>0:security/py-pyopenssl@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pytest-asyncio>0:devel/py-pytest-asyncio@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pytest-rerunfailures>0:devel/py-pytest-rerunfailures@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pytest-timeout>0:devel/py-pytest-timeout@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pytest-xdist>0:devel/py-pytest-xdist@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}service-identity>0:security/py-service-identity@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}twisted>=26.4.0:devel/py-twisted@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}zope.interface>0:devel/py-zope.interface@${PY_FLAVOR} \
+		pulseaudio>0:audio/pulseaudio
 
-USES=		cpe linux:rl9 python
-USE_PYTHON=	pep517 concurrent autoplist
+USES=		cpe display:test pytest python:3.10+
 CPE_VENDOR=	microsoft
 CPE_TARGET_SW=	linux
+USE_PYTHON=	autoplist concurrent pep517
+# Chromium (via ports) Test Results
+#   sync:  3822 passed, 86 skipped, 6 xfailed, 85 warnings
+#   async: 3927 passed, 86 skipped, 6 xfailed, 80 warnings
+# Firefox Test Results
+#   sync:  3624 passed, 269 skipped, 4 xfailed, 62 warnings
+#   async: 3725 passed, 273 skipped, 4 xfailed, 62 warnings
+#
+# Skipped Tests
+# test_signals: imports the installed playwright, not the staged one
+# padding_and_border: 12 pixels differ from upstream's golden image
+# headed: the Linux Firefox crashes on Xvfb
+# should_play_video_smoke: the Linux Firefox hangs playing MP4/Ogg
+# window_orientation: www/chromium misses OrientationEvent set after launch
+PYTEST_IGNORED_TESTS=	test_signals \
+			should_take_into_account_padding_and_border
 
-USE_GITHUB=	yes
-GH_ACCOUNT=	Microsoft
-GH_PROJECT=	playwright-python
+TEST_ARGS=	-n \
+		${MAKE_JOBS_NUMBER} \
+		--maxschedchunk=1 \
+		--reruns \
+		3 \
+		-o \
+		tmp_path_retention_policy=failed
+TEST_ENV=	PYTHONPATH=${STAGEDIR}${PYTHONPREFIX_SITELIBDIR}
+
+TEST_WRKSRC=	${WRKDIR}/test
+
+PLIST_FILES=	${PYTHONPREFIX_SITELIBDIR:S;${PREFIX}/;;}/playwright/driver/node
 
 LINUX_BASE=	${linux_ARGS}
 
-MAKE_ENV=	SETUPTOOLS_SCM_PRETEND_VERSION=${PORTVERSION}
+XARCH:=		${ARCH:S/amd64/x64/:S/aarch64/arm64/}
 
-XARCH:=		${ARCH:S/amd64/x64/}
+FIREFOX_IGNORED_TESTS=		test_headful \
+				should_ignore_page_pause_when_headed \
+				should_play_video_smoke
+_FIREFOX_SKIPPED_TESTS=		${_PYTEST_ALL_IGNORED_TESTS} \
+				${FIREFOX_IGNORED_TESTS}
+CHROMIUM_IGNORED_TESTS=		window_orientation
+_CHROMIUM_SKIPPED_TESTS=	${_PYTEST_ALL_IGNORED_TESTS} \
+				${CHROMIUM_IGNORED_TESTS}
 
-NO_ARCH=	yes
+OPTIONS_DEFINE=		CHROMIUM FFMPEG LINUX
+OPTIONS_DEFAULT=	CHROMIUM FFMPEG LINUX
+CHROMIUM_DESC=		Use www/chromium for Chromium
+FFMPEG_DESC=		Use multimedia/ffmpeg for video recording
+LINUX_DESC=		Install Linux libraries for downloaded browsers
 
-TEST_ENV=	${MAKE_ENV} PYTHONPATH=${STAGEDIR}${PYTHONPREFIX_SITELIBDIR}
+CHROMIUM_RUN_DEPENDS=	chromium>0:www/chromium
+CHROMIUM_VARS=		_TEST_BROWSERS+=chromium
+FFMPEG_RUN_DEPENDS=	ffmpeg>0:multimedia/ffmpeg
+LINUX_RUN_DEPENDS=	${LINUX_DEPENDS}
+LINUX_USES=		linux:rl9
+LINUX_VARS=		_TEST_BROWSERS+=firefox
 
-post-patch: # replace URL in JS scripts with DISTDIR
+post-patch:
 	@${REINPLACE_CMD} \
-		-e 's|url = "https://cdn.playwright.dev/builds/driver/"|url = "file://${DISTDIR}/"|' \
-		${WRKSRC}/setup.py
+		-e 's|^license = "Apache-2.0"|license = {text = "Apache-2.0"}|' \
+		-e 's|^requires = .*|requires = ["setuptools", "setuptools-scm", "wheel"]|' \
+		${WRKSRC}/pyproject.toml
 
 post-install:
 	# replace node binary from the zip archive with JS scripts with the FreeBSD native binary
 	@cd ${STAGEDIR}${PYTHONPREFIX_SITELIBDIR}/playwright/driver && \
-		${RM} node && \
+		${RM} -f node && \
 		${LN} -s ${LOCALBASE}/bin/node
 	# patch JS scripts: process.platform
 	@${GREP} -rl 'process.platform === "linux"' ${STAGEDIR}${PYTHONPREFIX_SITELIBDIR} | \
@@ -77,17 +126,63 @@ post-install:
 			-e 's/process.platform !== "linux"/(process.platform !== "linux" \&\& process.platform !== "freebsd")/'
 	# patch JS scripts: env var PLAYWRIGHT_HOST_PLATFORM_OVERRIDE
 	@${REINPLACE_CMD} \
-		-i '' -e 's/if (process.env.PLAYWRIGHT_HOST_PLATFORM_OVERRIDE) {/if (true) {/' \
-		${STAGEDIR}${PYTHONPREFIX_SITELIBDIR}/playwright/driver/package/lib/server/utils/hostPlatform.js
+		-i '' \
+		-e 's/if (process.env.PLAYWRIGHT_HOST_PLATFORM_OVERRIDE) {/if (true) {/' \
+		-e 's/process.env.PLAYWRIGHT_HOST_PLATFORM_OVERRIDE/"ubuntu24.04-${XARCH}"/' \
+		${STAGEDIR}${PYTHONPREFIX_SITELIBDIR}/playwright/driver/package/lib/coreBundle.js
+
+post-install-CHROMIUM-on:
+# use www/chromium
 	@${REINPLACE_CMD} \
-		-i '' -e 's/process.env.PLAYWRIGHT_HOST_PLATFORM_OVERRIDE/"ubuntu24.04-${XARCH}"/' \
-		${STAGEDIR}${PYTHONPREFIX_SITELIBDIR}/playwright/driver/package/lib/server/utils/hostPlatform.js
+		-i '' \
+		-e 's|findExecutablePath(chromium.dir, "chromium")|"${LOCALBASE}/bin/chrome"|' \
+		-e 's|findExecutablePath(chromiumHeadlessShell.dir, "chromium-headless-shell")|"${LOCALBASE}/bin/chrome"|' \
+		-e 's|_install: (force) => this._downloadExecutable(chromium, force, chromiumExecutable)|_install: () => Promise.resolve()|' \
+		-e 's|_install: (force) => this._downloadExecutable(chromiumHeadlessShell, force, chromiumHeadlessShellExecutable)|_install: () => Promise.resolve()|' \
+		${STAGEDIR}${PYTHONPREFIX_SITELIBDIR}/playwright/driver/package/lib/coreBundle.js
+
+post-install-FFMPEG-on:
+# video recording runs multimedia/ffmpeg
+	@${REINPLACE_CMD} \
+		-i '' \
+		-e 's|findExecutablePath(ffmpeg.dir, "ffmpeg")|"${LOCALBASE}/bin/ffmpeg"|' \
+		-e 's|_install: (force) => this._downloadExecutable(ffmpeg, force, ffmpegExecutable)|_install: () => Promise.resolve()|' \
+		${STAGEDIR}${PYTHONPREFIX_SITELIBDIR}/playwright/driver/package/lib/coreBundle.js
+
+pre-test:
+	@${MKDIR} ${TEST_WRKSRC}
+	@${CP} -R ${WRKSRC}/tests ${WRKSRC}/pyproject.toml ${TEST_WRKSRC}
+
+pre-test-LINUX-on:
+	@${SETENVI} ${WRK_ENV} ${TEST_ENV} ${PYTHON_CMD} -m playwright install firefox
 
 do-test:
-	@${SETENV} ${TEST_ENV} ${STAGEDIR}${PREFIX}/bin/playwright install
-.for test in test-sync.py test-async.py
-	@cd ${TEST_WRKSRC} && \
-		${SETENV} ${TEST_ENV} ${PYTHON_CMD} ${FILESDIR}/${test}
-.endfor
+	@cd ${TEST_WRKSRC} && status=0; \
+	for browser in ${_TEST_BROWSERS}; do \
+		case $${browser} in \
+		firefox) \
+			select="--browser firefox"; \
+			filter='${_FIREFOX_SKIPPED_TESTS:C/^(.)/and not \1/:tW:C/^and //}' ;; \
+		chromium) \
+			select="--browser chromium --browser-channel chromium"; \
+			filter='${_CHROMIUM_SKIPPED_TESTS:C/^(.)/and not \1/:tW:C/^and //}' ;; \
+		esac; \
+		for api in sync async; do \
+			tmp=$$(${MKTEMP} -d /tmp/pw-$${api}.XXXXXX); \
+			pulse="${SETENVI} HOME=$${tmp} XDG_RUNTIME_DIR=$${tmp} ${LOCALBASE}/bin/pulseaudio"; \
+			$${pulse} --daemonize=yes -n --exit-idle-time=-1 \
+				--load=module-null-sink \
+				--load="module-native-protocol-unix socket=$${tmp}/pulse.sock auth-anonymous=1"; \
+			${SETENVI} ${WRK_ENV} ${TEST_ENV} TMPDIR=$${tmp} \
+				PULSE_SERVER=unix:$${tmp}/pulse.sock \
+				${PYTHON_CMD} -m pytest \
+				-k "$${filter}" -rs -v -o addopts= \
+				${TEST_ARGS} $${select} tests/$${api} || status=1; \
+			$${pulse} --kill; \
+			while $${pulse} --check; do sleep 0.1; done; \
+			${RM} -r $${tmp}; \
+		done; \
+	done; \
+	exit $${status}
 
 .include <bsd.port.mk>
