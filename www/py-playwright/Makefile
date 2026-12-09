@@ -65,7 +65,12 @@ USE_PYTHON=	autoplist concurrent pep517
 PYTEST_IGNORED_TESTS=	test_signals \
 			should_take_into_account_padding_and_border
 
-TEST_ARGS=	-n \
+TEST_ARGS=	--disable-plugin-autoload \
+		-p asyncio \
+		-p rerunfailures \
+		-p timeout \
+		-p xdist \
+		-n \
 		${MAKE_JOBS_NUMBER} \
 		--maxschedchunk=1 \
 		--reruns \
