@@ -5,7 +5,7 @@ MASTER_SITES=	PYPI
 PKGNAMEPREFIX=	${PYTHON_PKGNAMEPREFIX}
 
 MAINTAINER=	ports@FreeBSD.org
-COMMENT=	Like atexit, but for asyncio event loops
+COMMENT=	Adds atexit functionality to asyncio
 WWW=		https://github.com/minrk/asyncio-atexit
 
 LICENSE=	MIT
