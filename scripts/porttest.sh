@@ -65,4 +65,6 @@ fi
 echo "USE_TMPFS=no" >> "${conf}"
 echo "$(echo "${port%%@*}" | tr / _)_SET_FORCE+=NLS" > "${makeconf}"
 
+# bulk -C cleans every origin it is given, so the port is rebuilt on its own first
+poudriere bulk -C -j "${jail}" -p "${ptname}" ${overlay:+-O "${overlay}"} ${port}
 poudriere bulk -i -j "${jail}" -p "${ptname}" ${overlay:+-O "${overlay}"} ${port} ${depends}

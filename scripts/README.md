@@ -226,6 +226,11 @@ jail, then leaves you in the jail to run `make test` by hand:
 
 With no argument it takes the origin of the port you are standing in.
 
+The port itself is always rebuilt, even when its version has not changed: a
+first `poudriere bulk -C` builds just that origin, since `-C` cleans every
+origin on its command line and the interactive run lists the dependencies too.
+The dependencies are reused from the repository.
+
 | Option | Effect |
 | --- | --- |
 | *(none)* | `HEAD` tree, no overlay |
