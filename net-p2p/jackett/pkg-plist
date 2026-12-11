@@ -77,6 +77,7 @@
 %%DATADIR%%/Definitions/alingpt-api.yml
 %%DATADIR%%/Definitions/alingpt.yml
 %%DATADIR%%/Definitions/amigosshare.yml
+%%DATADIR%%/Definitions/angel-of-liberty.yml
 %%DATADIR%%/Definitions/anibt.yml
 %%DATADIR%%/Definitions/animebybelka.yml
 %%DATADIR%%/Definitions/animelayer.yml
@@ -118,6 +119,7 @@
 %%DATADIR%%/Definitions/bitporn.yml
 %%DATADIR%%/Definitions/bitturk.yml
 %%DATADIR%%/Definitions/bjshare.yml
+%%DATADIR%%/Definitions/bluebird.yml
 %%DATADIR%%/Definitions/blueroms.yml
 %%DATADIR%%/Definitions/bluetorrents.yml
 %%DATADIR%%/Definitions/bluraytracker.yml

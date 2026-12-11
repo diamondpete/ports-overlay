@@ -1,4 +1,4 @@
-TIMESTAMP = 1796960919
+TIMESTAMP = 1797012472
 SHA256 (nuget/anglesharp.xml.1.4.0.nupkg) = da22cecddb7c78f4d9ee2419accaa06680fb5353b6cc138b433b10f5989eec0e
 SIZE (nuget/anglesharp.xml.1.4.0.nupkg) = 375827
 SHA256 (nuget/anglesharp.1.11.0.nupkg) = 48e15a1e5e28c5b3f7007135c47e21817be61c66c6a0c2aced6f0745a153302d
@@ -75,5 +75,5 @@ SHA256 (nuget/system.serviceprocess.servicecontroller.10.0.16.nupkg) = d8c4df7bb
 SIZE (nuget/system.serviceprocess.servicecontroller.10.0.16.nupkg) = 299808
 SHA256 (nuget/yamldotnet.18.1.1.nupkg) = dc52be6a4a23549776066157dd7ed926a985a79325714b6dfd054745265c44ea
 SIZE (nuget/yamldotnet.18.1.1.nupkg) = 815108
-SHA256 (Jackett-Jackett-v0.25.126_GH0.tar.gz) = 3bb58b8fd8f28f6d48637a0a7d846b71515d428b46272beef808c0c31d70b871
-SIZE (Jackett-Jackett-v0.25.126_GH0.tar.gz) = 5238010
+SHA256 (Jackett-Jackett-v0.25.136_GH0.tar.gz) = de6f0082ac67f38f820cebd78fdc7a354e985e3ccb82eb6286ca39271d080a53
+SIZE (Jackett-Jackett-v0.25.136_GH0.tar.gz) = 5239944
