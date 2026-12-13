@@ -77,6 +77,9 @@ if [ -n "${unsetForce}" ]; then
 	echo "${portvar}_UNSET_FORCE+=${unsetForce}" >> "${makeconf}"
 fi
 
-# bulk -C cleans every origin it is given, so the port is rebuilt on its own first
-poudriere bulk -C -j "${jail}" -p "${ptname}" ${overlay:+-O "${overlay}"} ${port}
+# bulk -C cleans every origin it is given, so the port is rebuilt on its own
+# first; a failed port is left out of the shell's run so it can be debugged there
+if ! poudriere bulk -C -j "${jail}" -p "${ptname}" ${overlay:+-O "${overlay}"} ${port}; then
+	port=
+fi
 poudriere bulk -i -j "${jail}" -p "${ptname}" ${overlay:+-O "${overlay}"} ${port} ${depends}
