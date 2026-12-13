@@ -10,7 +10,7 @@ treesdir=/usr/local/poudriere/ports
 poudriered=/usr/local/etc/poudriere.d
 
 asRoot=no
-setForce=NLS
+setForce="NLS DOCS"
 unsetForce=
 while getopts op:rs:u: opt; do
 	case ${opt} in
@@ -53,9 +53,10 @@ depends=$(echo ${dependsRaw} devel/ccache | tr ' ' '\n' | cut -d: -f2 | sort -u)
 # CCACHE_DIR set, poudriere.conf needs CCACHE_DIR_NON_ROOT_SAFE=yes (see
 # scripts/README.md).  -r pins root instead.
 conf=${poudriered}/${jail}-${ptname}-poudriere.conf
-# For the port under test only, NLS (so translation tests have a locale) and -s
-# options are forced on and -u options off; _SET_FORCE and _UNSET_FORCE outrank
-# saved options, dependencies keep theirs.
+# For the port under test only, NLS (so translation tests have a locale), DOCS
+# (so the docs build is tested too) and -s options are forced on and -u
+# options off; _SET_FORCE and _UNSET_FORCE outrank saved options, dependencies
+# keep theirs.
 makeconf=${poudriered}/${jail}-${ptname}-make.conf
 for f in "${conf}" "${makeconf}"; do
 	if [ -e "${f}" ]; then
