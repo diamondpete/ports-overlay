@@ -371,7 +371,7 @@ overlay, so it cannot run while another build uses that jail and tree. Like any
 ## portcreate.sh
 
 Creates a Python port from a PyPI project's latest release, adds it to its
-category's `SUBDIR`, commits it as `category/py-name: New port: <COMMENT>` and
+category's `SUBDIR`, commits it as `[NEW PORT] category/py-name: <COMMENT>` and
 writes a `git format-patch` against `origin/HEAD` into the current directory:
 
 ```sh

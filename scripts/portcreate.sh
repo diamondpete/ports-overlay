@@ -496,4 +496,4 @@ writeMakefile
 git -C "${worktree}" add -N -- "${port}"
 echo "pkg-descr is the PyPI summary; expand it into a short paragraph before submitting."
 
-conclude "${port}: New port: ${comment}"
+conclude "[NEW PORT] ${port}: ${comment}"
