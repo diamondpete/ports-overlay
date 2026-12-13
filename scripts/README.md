@@ -368,6 +368,56 @@ It stops early if PyPI renamed the download, if the port sets `GH_TAGNAME` or
 overlay, so it cannot run while another build uses that jail and tree. Like any
 `testport`, it can remove the port's old package until the next bulk run.
 
+## portcreate.sh
+
+Creates a Python port from a PyPI project's latest release, adds it to its
+category's `SUBDIR`, commits it as `category/py-name: New port: <COMMENT>` and
+writes a `git format-patch` against `origin/HEAD` into the current directory:
+
+```sh
+./scripts/portcreate.sh www/py-flask-themes2
+```
+
+| Option | Effect |
+| --- | --- |
+| *(none)* | create, commit and write the patch, without building |
+| `-f` | discards unfinished edits to any port in its checkout, for good |
+| `-m maintainer` | sets `MAINTAINER`, instead of the `maintainer=` default at the top of the script (`ports@FreeBSD.org`) |
+| `-n` | shows the result, then undoes it |
+| `-p project` | looks up this PyPI project, when it is not the origin minus `py-` |
+| `-t` | runs `poudriere testport` first and commits only if it passes |
+| `-v version` | uses this version instead of the latest one |
+
+It shares `portlib.sh`, the checkout and the closing steps with `portupdate.sh`,
+and needs `fetch` as well. From PyPI and the sdist it writes:
+
+- `DISTNAME` when the sdist's name is not the port name, and `USES=zip` for a
+  `.zip` sdist;
+- `COMMENT` from the summary, `WWW` from the home page or source URL, and a
+  `pkg-descr` holding the summary, to expand by hand;
+- `LICENSE` from the SPDX expression, the license field or the one license
+  classifier, with `LICENSE_COMB` and `LICENSE_FILE` where they apply;
+- `USES=python`, with `:3.N+` only when the project needs 3.13 or newer;
+- `BUILD_DEPENDS` from `build-system.requires`, `RUN_DEPENDS` from the
+  requirements, and `TEST_DEPENDS` from a test extra, each with upstream's
+  lower bound, and `USES=pytest` when the tests use pytest;
+- a default-off option for each other extra, skipping lint, docs, dev and
+  `all` extras;
+- `NO_ARCH` unless the source has compiled code.
+
+Requirements that cannot apply on FreeBSD or on the tree's oldest Python are
+left out. It leaves the edits uncommitted, and prints the commands to finish by
+hand, if:
+
+- a requirement has no port in the tree, or matches several
+- a requirement depends on a marker it cannot settle
+- an import in the source matches no requirement
+- the license, `requires-python` or a `setuptools` bound newer than the tree's
+  needs a person
+- the source has compiled code, or lists its dependencies only in `setup.py` or
+  `setup.cfg`
+- `portlint -A` found an error, or `-t` failed
+
 ## distclean.sh
 
 Runs `poudriere distclean -a` on the `HEAD` tree without deleting the
