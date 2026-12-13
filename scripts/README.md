@@ -332,7 +332,9 @@ With no argument it takes the origin of the port you are standing in.
 | `-t` | runs `poudriere testport` first and commits only if it passes |
 | `-v version` | uses this version instead of the latest one |
 
-It needs `git`, `jq`, `portfmt`, `portlint` and `pkg`.
+It needs `git`, `jq`, `portfmt`, `portlint` and `pkg`. It loads `portlib.sh`
+from the directory the script really lives in, so install the two side by side,
+or link to the script.
 
 It works in its own checkout, `/usr/local/poudriere/portupdate`, so a running
 poudriere never sees the edits. Each run starts from a fresh `origin/HEAD`, and
