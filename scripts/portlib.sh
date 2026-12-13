@@ -302,12 +302,12 @@ conclude() {
 		echo "Finish it in ${portdir}, then:"
 		echo "  cd ${worktree}"
 		echo "  git commit -m \"${message}\" -- ${paths}"
-		echo "  git format-patch -o ${outdir} origin/HEAD"
+		echo "  git format-patch -k -o ${outdir} origin/HEAD"
 		exit 1
 	fi
 
 	git -C "${worktree}" commit -q -m "${message}" -- ${paths}
-	git -C "${worktree}" format-patch -o "${outdir}" origin/HEAD
+	git -C "${worktree}" format-patch -k -o "${outdir}" origin/HEAD
 	if [ "${runTest}" = no ]; then
 		echo "Not build-tested."
 	fi

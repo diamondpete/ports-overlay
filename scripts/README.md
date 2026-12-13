@@ -315,7 +315,7 @@ TEST_ENV=	USER=${_TEST_USER}
 ## portupdate.sh
 
 Updates a port in the ports tree to its latest PyPI or GitHub release, commits
-it as `category/port: update to <version>` and writes a `git format-patch`
+it as `category/port: update to <version>` and writes a `git format-patch -k`
 against `origin/HEAD` into the current directory:
 
 ```sh
@@ -372,7 +372,7 @@ overlay, so it cannot run while another build uses that jail and tree. Like any
 
 Creates a Python port from a PyPI project's latest release, adds it to its
 category's `SUBDIR`, commits it as `[NEW PORT] category/py-name: <COMMENT>` and
-writes a `git format-patch` against `origin/HEAD` into the current directory:
+writes a `git format-patch -k` against `origin/HEAD` into the current directory:
 
 ```sh
 ./scripts/portcreate.sh www/py-flask-themes2
