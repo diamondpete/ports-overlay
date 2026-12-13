@@ -48,7 +48,7 @@ raisePython() {
 	fi
 	oldest=$(pmake -V _PYTHON_VERSIONS | tr ' ' '\n' | sed -n 's/^3\.\([0-9]*\)$/\1/p' |
 		sort -n | head -n 1)
-	[ "${after}" -gt "${oldest}" ] || return 0
+	[ "${after}" -gt "${oldest}" ] && [ "${after}" -ge 13 ] || return 0
 	uses=$(pmake -V USES | tr ' ' '\n' | grep -E '^python(:|$)') || uses=
 	if ! echo "${uses}" | grep -qE '^python(:(3\.[0-9]+\+)?(,?[a-z]+)*)?$'; then
 		hold "USES needs python:3.${after}+"

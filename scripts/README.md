@@ -348,7 +348,7 @@ A run does the following:
    also gets `make cargo-crates-merge`.
 3. Compares what the old and new sources say they require. It removes packages
    that are no longer required from `RUN_DEPENDS`, and raises the Python version
-   in `USES`. It ignores changes to lint, docs and dev extras, and to test
+   in `USES` once the project needs 3.13 or newer. It ignores changes to lint, docs and dev extras, and to test
    extras, unless the tests gain a package that `TEST_DEPENDS` lacks.
 4. Applies `portfmt` to the whole Makefile, puts its variables in the order
    `portclippy` asks for, then runs `portclippy` and `portlint -A`.
