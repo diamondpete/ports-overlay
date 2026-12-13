@@ -404,9 +404,10 @@ and needs `fetch` as well. From PyPI and the sdist it writes:
   lower bound and the port's epoch;
 - `USES=pytest` when the test files or a test extra use pytest, or
   `USE_PYTHON=unittest` when the tests use only unittest;
-- a DOCS option when the sdist has `docs/conf.py`: `PORTDOCS=*`, a Sphinx
-  HTML build into `DOCSDIR`, and `DOCS_BUILD_DEPENDS` holding py-sphinx, the
-  docs extra, and the ports for the extensions and theme that `conf.py` loads;
+- a DOCS option when the sdist has a Sphinx `docs/conf.py` or an
+  `mkdocs.yml`: `PORTDOCS=*`, an HTML build into `DOCSDIR`, and
+  `DOCS_BUILD_DEPENDS` holding Sphinx or MkDocs, the docs extra, and the ports
+  for the extensions, plugins and theme the configuration loads;
 - a default-off option for each other extra, skipping lint, dev and `all`
   extras;
 - `NO_ARCH` unless the source has compiled code.
@@ -418,7 +419,8 @@ hand, if:
 - a requirement has no port in the tree, or matches several
 - a requirement depends on a marker it cannot settle
 - an import in the source, or in its tests, matches no requirement
-- `conf.py` uses autodoc, or a theme it cannot place
+- `conf.py` uses autodoc, `mkdocs.yml` uses mkdocstrings, or either loads a
+  theme, plugin or extension it cannot place
 - the license, `requires-python` or a `setuptools` bound newer than the tree's
   needs a person
 - the source has compiled code, or lists its dependencies only in `setup.py` or

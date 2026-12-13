@@ -139,8 +139,9 @@ chooseLicense() {
 	fi
 }
 
-# The origin of the port that installs a Python distribution.
-originOf() {
+# The origin of the port that installs a Python distribution.  Fails with 1
+# when no port does and 2 when several might, leaving them in ${tmp}/origins.
+findOrigin() {
 	for dir in "${worktree}"/*/"py-$1"; do
 		if [ -f "${dir}/Makefile" ]; then
 			echo "${dir#"${worktree}/"}"
@@ -153,9 +154,20 @@ originOf() {
 		sed -e "s|^${worktree}/||" -e 's|/Makefile$||' > "${tmp}/origins"
 	case $(grep -c . "${tmp}/origins") in
 	1)	cat "${tmp}/origins" ;;
-	0)	hold "$1 has no port in the tree"; return 1 ;;
-	*)	hold "$1 could be any of $(tr '\n' ' ' < "${tmp}/origins")"; return 1 ;;
+	0)	return 1 ;;
+	*)	return 2 ;;
 	esac
+}
+
+# Like findOrigin, but holds when there is no single port.
+originOf() {
+	status=0
+	findOrigin "$1" || status=$?
+	case ${status} in
+	1)	hold "$1 has no port in the tree" ;;
+	2)	hold "$1 could be any of $(tr '\n' ' ' < "${tmp}/origins")" ;;
+	esac
+	return "${status}"
 }
 
 # Adds the port that installs a Python distribution to a dependency variable,
@@ -293,8 +305,8 @@ writeMakefile() {
 		printf '\nUSES=\t\t%s\n' "${uses}"
 		printf 'USE_PYTHON=\t%s\n' "${usePython}"
 		[ "${compiled}" = yes ] || printf '\nNO_ARCH=\tyes\n'
-		[ -z "${docsDir}" ] || printf '\nPORTDOCS=\t*\n'
-		optionNames=$({ [ -z "${docsDir}" ] || echo DOCS; cut -d '|' -f 1 "${tmp}/options"; } |
+		[ -z "${docsTool}" ] || printf '\nPORTDOCS=\t*\n'
+		optionNames=$({ [ -z "${docsTool}" ] || echo DOCS; cut -d '|' -f 1 "${tmp}/options"; } |
 			tr '\n' ' ' | sed 's/ $//')
 		if [ -n "${optionNames}" ]; then
 			printf '\nOPTIONS_DEFINE=\t%s\n' "${optionNames}"
@@ -303,16 +315,20 @@ writeMakefile() {
 					"$(echo "${group}" | awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }')"
 			done < "${tmp}/options"
 			echo
-			[ -z "${docsDir}" ] || assignment DOCS_BUILD_DEPENDS
+			[ -z "${docsTool}" ] || assignment DOCS_BUILD_DEPENDS
 			while IFS='|' read -r option group; do
 				assignment "${option}_RUN_DEPENDS"
 			done < "${tmp}/options"
 		fi
-		if [ -n "${docsDir}" ]; then
+		if [ -n "${docsTool}" ]; then
 			printf '\npost-build-DOCS-on:\n'
 			printf '\t@cd ${WRKSRC} && ${SETENVI} ${WRK_ENV}%s \\\n' "${docsPath:+ PYTHONPATH=${docsPath}}"
-			printf '\t\tsphinx-build-${PYTHON_VER} -b html -d ${WRKDIR}/doctrees \\\n'
-			printf '\t\t%s ${WRKDIR}/html\n' "${docsDir}"
+			if [ "${docsTool}" = sphinx ]; then
+				printf '\t\tsphinx-build-${PYTHON_VER} -b html -d ${WRKDIR}/doctrees \\\n'
+				printf '\t\t%s ${WRKDIR}/html\n' "${docsDir}"
+			else
+				printf '\t\t${PYTHON_CMD} -m mkdocs build -f %s -d ${WRKDIR}/html\n' "${docsConfig#*/}"
+			fi
 			printf '\npost-install-DOCS-on:\n'
 			printf '\t@${MKDIR} ${STAGEDIR}${DOCSDIR}\n'
 			printf '\t(cd ${WRKDIR}/html && ${COPYTREE_SHARE} . ${STAGEDIR}${DOCSDIR} \\\n'
@@ -432,13 +448,117 @@ if theme:
     print("theme", theme)
 '
 
+# What an mkdocs.yml loads: "theme", "plugin" and "extension" lines.
+mkdocsParser='
+function value(text) {
+	sub(/^[^:]*:[ \t]*/, "", text)
+	sub(/^-[ \t]*/, "", text)
+	sub(/:.*/, "", text)
+	gsub(/["\047]/, "", text)
+	return text
+}
+/^[^ \t#-]/ {
+	section = $0
+	sub(/:.*/, "", section)
+	inTheme = 0
+	indent = 0
+	if (section == "theme") {
+		if (value($0) != "")
+			print "theme", value($0)
+		else
+			inTheme = 1
+	}
+	next
+}
+inTheme && /^[ \t]+name:/ { print "theme", value($0); inTheme = 0; next }
+(section == "plugins" || section == "markdown_extensions") && /^[ \t]*- / {
+	match($0, /-/)
+	if (!indent)
+		indent = RSTART
+	if (RSTART != indent)
+		next
+	line = $0
+	sub(/^[ \t]*-[ \t]*/, "", line)
+	sub(/:.*/, "", line)
+	gsub(/["\047]/, "", line)
+	print (section == "plugins" ? "plugin" : "extension"), line
+}'
+
+# Adds the first port found among the candidate distributions to
+# DOCS_BUILD_DEPENDS, and holds with the message if there is none.
+addDocsCandidate() {
+	message=$1
+	shift
+	for candidate in "$@"; do
+		if findOrigin "${candidate}" >/dev/null; then
+			addDepend DOCS_BUILD_DEPENDS "${candidate}" ""
+			return 0
+		fi
+	done
+	hold "${message}"
+}
+
+# Adds MkDocs and what mkdocs.yml loads to DOCS_BUILD_DEPENDS.
+checkMkdocs() {
+	addDepend DOCS_BUILD_DEPENDS mkdocs ""
+	awk "${mkdocsParser}" "${tmp}/src/${docsConfig}" > "${tmp}/conf"
+	theme=mkdocs
+	while read -r what value; do
+		[ "${what}" = theme ] && theme=${value}
+	done < "${tmp}/conf"
+	while read -r what value; do
+		case ${what} in
+		theme)
+			case ${value} in
+			mkdocs|readthedocs) ;;
+			*) addDocsCandidate "mkdocs.yml uses the theme \"${value}\", which has no port" \
+				"mkdocs-${value}" "mkdocs-${value}-theme" ;;
+			esac
+			;;
+		plugin)
+			case ${value} in
+			search)
+				;;
+			blog|group|info|meta|offline|optimize|privacy|projects|social|tags|typeset)
+				[ "${theme}" = material ] ||
+					hold "mkdocs.yml uses the plugin \"${value}\" without the material theme"
+				;;
+			mkdocstrings)
+				addDepend DOCS_BUILD_DEPENDS mkdocstrings ""
+				docsPath=${srcPath}
+				hold "mkdocs.yml uses mkdocstrings, so add its handler (such as mkdocstrings-python)" \
+					"and what the package imports to DOCS_BUILD_DEPENDS"
+				;;
+			*)
+				addDocsCandidate "mkdocs.yml uses the plugin \"${value}\", which has no port" \
+					"mkdocs-${value}-plugin" "mkdocs-${value}" "${value}"
+				;;
+			esac
+			;;
+		extension)
+			case ${value} in
+			pymdownx.*)
+				addDepend DOCS_BUILD_DEPENDS pymdown-extensions "" ;;
+			material.*)
+				[ "${theme}" = material ] ||
+					hold "mkdocs.yml uses the extension \"${value}\" without the material theme"
+				;;
+			abbr|admonition|attr_list|codehilite|def_list|extra|fenced_code|footnotes|legacy_attrs|legacy_em|md_in_html|meta|nl2br|sane_lists|smarty|tables|toc|wikilinks)
+				;;
+			*)
+				hold "mkdocs.yml uses the extension \"${value}\", so add its port to DOCS_BUILD_DEPENDS" ;;
+			esac
+			;;
+		esac
+	done < "${tmp}/conf"
+}
+
 # Adds Sphinx and what conf.py loads to DOCS_BUILD_DEPENDS.
-checkDocs() {
-	[ -n "${docsDir}" ] || return 0
+checkSphinx() {
 	addDepend DOCS_BUILD_DEPENDS sphinx ""
 	if [ -z "${python}" ] ||
-		! "${python}" -I -c "${confParser}" "${tmp}/src/${confPath}" > "${tmp}/conf"; then
-		hold "${confPath} could not be read, so add its extensions and theme to DOCS_BUILD_DEPENDS"
+		! "${python}" -I -c "${confParser}" "${tmp}/src/${docsConfig}" > "${tmp}/conf"; then
+		hold "${docsConfig#*/} could not be read, so add its extensions and theme to DOCS_BUILD_DEPENDS"
 		return 0
 	fi
 	autodoc=no
@@ -471,11 +591,7 @@ checkDocs() {
 		esac
 	done < "${tmp}/conf"
 	if [ "${autodoc}" = yes ]; then
-		if grep -qE '^[^/]+/src/' "${tmp}/list"; then
-			docsPath='${WRKSRC}/src'
-		else
-			docsPath='${WRKSRC}'
-		fi
+		docsPath=${srcPath}
 		hold "conf.py uses autodoc, so check that DOCS_BUILD_DEPENDS has what the package imports"
 	fi
 }
@@ -538,6 +654,7 @@ licenseComb=
 licenseFile=
 compiled=no
 usePython="autoplist pep517"
+docsTool=
 docsDir=
 docsPath=
 mkdir -p "${tmp}/vars"
@@ -573,10 +690,19 @@ fi
 sed -nE 's#^[^/]+/(src/)?([A-Za-z_][A-Za-z0-9_]*)(/.*)?\.py$#\2#p' "${tmp}/list" |
 	sort -u > "${tmp}/own"
 cut -d '|' -f 3 "${tmp}/records" | tr '-' '_' | sed 'p; s/^python_//' | sort -u > "${tmp}/declared"
-confPath=$(grep -E '^[^/]+/(docs?|docs?/source)/conf\.py$' "${tmp}/list" | head -n 1) || :
-if [ -n "${confPath}" ]; then
-	docsDir=${confPath#*/}
+if grep -qE '^[^/]+/src/' "${tmp}/list"; then
+	srcPath='${WRKSRC}/src'
+else
+	srcPath='${WRKSRC}'
+fi
+docsConfig=$(grep -E '^[^/]+/(docs?|docs?/source)/conf\.py$' "${tmp}/list" | head -n 1) || :
+if [ -n "${docsConfig}" ]; then
+	docsTool=sphinx
+	docsDir=${docsConfig#*/}
 	docsDir=${docsDir%/conf.py}
+else
+	docsConfig=$(grep -E '^[^/]+/mkdocs\.ya?ml$' "${tmp}/list" | head -n 1) || :
+	[ -z "${docsConfig}" ] || docsTool=mkdocs
 fi
 
 requiresPython=$(jq -r '.info.requires_python // empty' "${tmp}/json")
@@ -613,7 +739,7 @@ while IFS='|' read -r kind group name lower state marker; do
 		fi
 		;;
 	docs)
-		[ -n "${docsDir}" ] || continue
+		[ -n "${docsTool}" ] || continue
 		variable=DOCS_BUILD_DEPENDS
 		;;
 	extra)
@@ -647,7 +773,10 @@ if [ "${compiled}" = yes ]; then
 		"and strip the .so files"
 fi
 checkTests
-checkDocs
+case ${docsTool} in
+sphinx)	checkSphinx ;;
+mkdocs)	checkMkdocs ;;
+esac
 [ -z "${python}" ] || checkImports
 uses=$(echo "${uses}" | tr ' ' '\n' | sort -u | tr '\n' ' ' | sed 's/ $//')
 
