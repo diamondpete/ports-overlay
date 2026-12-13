@@ -171,7 +171,7 @@ originOf() {
 }
 
 # Adds the port that installs a Python distribution to a dependency variable,
-# once per origin, with the port's epoch on the lower bound.
+# once per origin, with the port's epoch on a lower bound above 0.
 addDepend() {
 	variable=$1
 	lower=$3
@@ -181,8 +181,11 @@ addDepend() {
 	fi
 	set -- $(make -C "${worktree}/${origin}" PORTSDIR="${worktree}" -V PKGBASE -V PORTEPOCH)
 	package=$(echo "$1" | sed -E 's/^py3[0-9]+t?-//')
-	lower=${lower:->=0}
-	[ "$2" = 0 ] || lower="${lower},$2"
+	if [ -z "${lower}" ]; then
+		lower=">=0"
+	elif [ "$2" != 0 ]; then
+		lower="${lower},$2"
+	fi
 	echo "\${PYTHON_PKGNAMEPREFIX}${package}${lower}:${origin}@\${PY_FLAVOR}" >> "${tmp}/vars/${variable}"
 }
 

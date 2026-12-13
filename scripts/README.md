@@ -401,7 +401,7 @@ and needs `fetch` as well. From PyPI and the sdist it writes:
 - `USES=python`, with `:3.N+` only when the project needs 3.13 or newer;
 - `BUILD_DEPENDS` from `build-system.requires`, `RUN_DEPENDS` from the
   requirements, and `TEST_DEPENDS` from a test extra, each with upstream's
-  lower bound and the port's epoch;
+  lower bound, carrying the port's epoch when the bound is above 0;
 - `USES=pytest` when the test files or a test extra use pytest, or
   `USE_PYTHON=unittest` when the tests use only unittest;
 - a DOCS option when the sdist has a Sphinx `docs/conf.py` or an
