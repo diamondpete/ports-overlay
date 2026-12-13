@@ -401,9 +401,14 @@ and needs `fetch` as well. From PyPI and the sdist it writes:
 - `USES=python`, with `:3.N+` only when the project needs 3.13 or newer;
 - `BUILD_DEPENDS` from `build-system.requires`, `RUN_DEPENDS` from the
   requirements, and `TEST_DEPENDS` from a test extra, each with upstream's
-  lower bound, and `USES=pytest` when the tests use pytest;
-- a default-off option for each other extra, skipping lint, docs, dev and
-  `all` extras;
+  lower bound and the port's epoch;
+- `USES=pytest` when the test files or a test extra use pytest, or
+  `USE_PYTHON=unittest` when the tests use only unittest;
+- a DOCS option when the sdist has `docs/conf.py`: `PORTDOCS=*`, a Sphinx
+  HTML build into `DOCSDIR`, and `DOCS_BUILD_DEPENDS` holding py-sphinx, the
+  docs extra, and the ports for the extensions and theme that `conf.py` loads;
+- a default-off option for each other extra, skipping lint, dev and `all`
+  extras;
 - `NO_ARCH` unless the source has compiled code.
 
 Requirements that cannot apply on FreeBSD or on the tree's oldest Python are
@@ -412,7 +417,8 @@ hand, if:
 
 - a requirement has no port in the tree, or matches several
 - a requirement depends on a marker it cannot settle
-- an import in the source matches no requirement
+- an import in the source, or in its tests, matches no requirement
+- `conf.py` uses autodoc, or a theme it cannot place
 - the license, `requires-python` or a `setuptools` bound newer than the tree's
   needs a person
 - the source has compiled code, or lists its dependencies only in `setup.py` or

@@ -158,8 +158,24 @@ originOf() {
 	esac
 }
 
+# Adds the port that installs a Python distribution to a dependency variable,
+# once per origin, with the port's epoch on the lower bound.
+addDepend() {
+	variable=$1
+	lower=$3
+	origin=$(originOf "$2") || return 0
+	if grep -qsF ":${origin}@" "${tmp}/vars/${variable}"; then
+		return 0
+	fi
+	set -- $(make -C "${worktree}/${origin}" PORTSDIR="${worktree}" -V PKGBASE -V PORTEPOCH)
+	package=$(echo "$1" | sed -E 's/^py3[0-9]+t?-//')
+	lower=${lower:->=0}
+	[ "$2" = 0 ] || lower="${lower},$2"
+	echo "\${PYTHON_PKGNAMEPREFIX}${package}${lower}:${origin}@\${PY_FLAVOR}" >> "${tmp}/vars/${variable}"
+}
+
 # One record per requirement: kind|group|name|lower bound|verdict|marker,
-# where kind is build, run, test or extra, and verdict keep, skip or hold.
+# where kind is build, run, test, docs or extra, and verdict keep, skip or hold.
 parseRequirements() {
 	awk -v oldest="$1" -v self="$2" "${extraPurpose}"'
 	function verdict(m,	op, rest, part) {
@@ -227,6 +243,8 @@ parseRequirements() {
 				kind = "run"
 			else if (extraPurpose(group) == "test")
 				kind = "test"
+			else if (group ~ /^(doc|docs|documentation)$/)
+				kind = "docs"
 		}
 		key = kind "|" group "|" name
 		if (name == "" || key in seen)
@@ -273,18 +291,32 @@ writeMakefile() {
 			assignment TEST_DEPENDS
 		fi
 		printf '\nUSES=\t\t%s\n' "${uses}"
-		printf 'USE_PYTHON=\tautoplist pep517\n'
+		printf 'USE_PYTHON=\t%s\n' "${usePython}"
 		[ "${compiled}" = yes ] || printf '\nNO_ARCH=\tyes\n'
-		if [ -s "${tmp}/options" ]; then
-			printf '\nOPTIONS_DEFINE=\t%s\n' "$(cut -d '|' -f 1 "${tmp}/options" | tr '\n' ' ' | sed 's/ $//')"
+		[ -z "${docsDir}" ] || printf '\nPORTDOCS=\t*\n'
+		optionNames=$({ [ -z "${docsDir}" ] || echo DOCS; cut -d '|' -f 1 "${tmp}/options"; } |
+			tr '\n' ' ' | sed 's/ $//')
+		if [ -n "${optionNames}" ]; then
+			printf '\nOPTIONS_DEFINE=\t%s\n' "${optionNames}"
 			while IFS='|' read -r option group; do
 				printf '%s_DESC=\t%s support\n' "${option}" \
 					"$(echo "${group}" | awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }')"
 			done < "${tmp}/options"
 			echo
+			[ -z "${docsDir}" ] || assignment DOCS_BUILD_DEPENDS
 			while IFS='|' read -r option group; do
 				assignment "${option}_RUN_DEPENDS"
 			done < "${tmp}/options"
+		fi
+		if [ -n "${docsDir}" ]; then
+			printf '\npost-build-DOCS-on:\n'
+			printf '\t@cd ${WRKSRC} && ${SETENVI} ${WRK_ENV}%s \\\n' "${docsPath:+ PYTHONPATH=${docsPath}}"
+			printf '\t\tsphinx-build-${PYTHON_VER} -b html -d ${WRKDIR}/doctrees \\\n'
+			printf '\t\t%s ${WRKDIR}/html\n' "${docsDir}"
+			printf '\npost-install-DOCS-on:\n'
+			printf '\t@${MKDIR} ${STAGEDIR}${DOCSDIR}\n'
+			printf '\t(cd ${WRKDIR}/html && ${COPYTREE_SHARE} . ${STAGEDIR}${DOCSDIR} \\\n'
+			printf '\t\t"! -name .buildinfo -and ! -name objects.inv")\n'
 		fi
 		printf '\n.include <bsd.port.mk>\n'
 	} > "${portdir}/Makefile"
@@ -305,22 +337,9 @@ addToCategory() {
 		die "could not add ${name} to ${categoryMakefile}"
 }
 
-# Holds for imports in the source that no requirement accounts for.
-checkImports() {
-	python=$(pmake -V PYTHON_CMD)
-	if [ ! -x "${python}" ]; then
-		hold "${python} is not installed, so compare the imports with the dependencies by hand"
-		return
-	fi
-	mkdir "${tmp}/src"
-	tar -xf "${archive}" -C "${tmp}/src"
-	"${python}" -c 'import sys; print("\n".join(sys.stdlib_module_names))' > "${tmp}/stdlib"
-	sed -nE 's#^[^/]+/(src/)?([A-Za-z_][A-Za-z0-9_]*)(/.*)?\.py$#\2#p' "${tmp}/list" |
-		sort -u > "${tmp}/own"
-	cut -d '|' -f 3 "${tmp}/records" | tr '-' '_' | sed 'p; s/^python_//' | sort -u > "${tmp}/declared"
-	grep '\.py$' "${tmp}/list" |
-		grep -vE '(^|/)(tests?|testing|docs?|examples?|benchmarks?)/|(^|/)(test_[^/]*|[^/]*_test|conftest|setup|noxfile|tasks)\.py$' |
-		sed "s|^|${tmp}/src/|" | tr '\n' '\0' | xargs -0 awk '
+# The top-level modules that the listed source files import.
+importsOf() {
+	sed "s|^|${tmp}/src/|" | tr '\n' '\0' | xargs -0 awk '
 		/^[ \t]*import[ \t]/ {
 			line = $0
 			sub(/^[ \t]*import[ \t]+/, "", line)
@@ -338,11 +357,126 @@ checkImports() {
 			module = $2
 			sub(/\..*/, "", module)
 			print module
-		}' | sort -u | grep -vxF __future__ | grep -vxF -f "${tmp}/stdlib" |
-		grep -vxF -f "${tmp}/own" | grep -vxiF -f "${tmp}/declared" > "${tmp}/undeclared" || :
+		}'
+}
+
+# Leaves out the modules that the standard library, the project itself or a
+# requirement provides.
+unaccounted() {
+	sort -u | grep -vxF __future__ | grep -vxF -f "${tmp}/stdlib" |
+		grep -vxF -f "${tmp}/own" | grep -vxiF -f "${tmp}/declared" || :
+}
+
+# Holds for imports in the source that no requirement accounts for.
+checkImports() {
+	grep '\.py$' "${tmp}/list" |
+		grep -vE '(^|/)(tests?|testing|docs?|examples?|benchmarks?)/|(^|/)(test_[^/]*|[^/]*_test|conftest|setup|noxfile|tasks)\.py$' |
+		importsOf | unaccounted > "${tmp}/undeclared"
 	if [ -s "${tmp}/undeclared" ]; then
 		hold "these imports match no requirement, so check whether each is eager, guarded" \
 			"or test-only: $(tr '\n' ' ' < "${tmp}/undeclared")"
+	fi
+}
+
+# Picks the test runner from the test files, and holds for test imports that
+# no requirement accounts for.
+checkTests() {
+	grep -E '^[^/]+/(.*/)?(tests?|testing)/.*\.py$|^[^/]+/(.*/)?conftest\.py$' "${tmp}/list" > "${tmp}/tests" || :
+	[ -s "${tmp}/tests" ] || return 0
+	sed "s|^|${tmp}/src/|" "${tmp}/tests" > "${tmp}/testpaths"
+	if tr '\n' '\0' < "${tmp}/testpaths" |
+		xargs -0 grep -qsE '^[[:space:]]*(import|from)[[:space:]]+pytest([[:space:].]|$)'; then
+		uses="${uses} pytest"
+	elif tr '\n' '\0' < "${tmp}/testpaths" |
+		xargs -0 grep -qsE '^[[:space:]]*(import|from)[[:space:]]+unittest([[:space:].]|$)'; then
+		usePython="${usePython} unittest"
+	fi
+	[ -n "${python}" ] || return 0
+	sed -nE 's#.*/([A-Za-z_][A-Za-z0-9_]*)\.py$#\1#p' "${tmp}/tests" >> "${tmp}/own"
+	importsOf < "${tmp}/tests" | grep -vxE '_?pytest' | unaccounted > "${tmp}/testimports"
+	if [ -s "${tmp}/testimports" ]; then
+		hold "the tests import modules that TEST_DEPENDS lacks: $(tr '\n' ' ' < "${tmp}/testimports")"
+	fi
+}
+
+# What a Sphinx conf.py loads: "extension <module>" and "theme <name>" lines.
+confParser='
+import ast, sys
+tree = ast.parse(open(sys.argv[1], encoding="utf-8").read())
+found = []
+theme = None
+for node in ast.walk(tree):
+    if isinstance(node, (ast.Assign, ast.AugAssign)):
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+        names = [t.id for t in targets if isinstance(t, ast.Name)]
+        try:
+            value = ast.literal_eval(node.value)
+        except Exception:
+            continue
+        if "extensions" in names and isinstance(value, (list, tuple)):
+            found += [v for v in value if isinstance(v, str)]
+        if "html_theme" in names and isinstance(value, str):
+            theme = value
+    elif (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+          and node.func.attr in ("append", "extend")
+          and isinstance(node.func.value, ast.Name) and node.func.value.id == "extensions"):
+        for arg in node.args:
+            try:
+                value = ast.literal_eval(arg)
+            except Exception:
+                continue
+            found += [value] if isinstance(value, str) else [v for v in value if isinstance(v, str)]
+for name in dict.fromkeys(found):
+    print("extension", name)
+if theme:
+    print("theme", theme)
+'
+
+# Adds Sphinx and what conf.py loads to DOCS_BUILD_DEPENDS.
+checkDocs() {
+	[ -n "${docsDir}" ] || return 0
+	addDepend DOCS_BUILD_DEPENDS sphinx ""
+	if [ -z "${python}" ] ||
+		! "${python}" -I -c "${confParser}" "${tmp}/src/${confPath}" > "${tmp}/conf"; then
+		hold "${confPath} could not be read, so add its extensions and theme to DOCS_BUILD_DEPENDS"
+		return 0
+	fi
+	autodoc=no
+	while read -r what value; do
+		case ${what} in
+		extension)
+			case ${value} in
+			sphinx.ext.autodoc*|sphinx.ext.autosummary)
+				autodoc=yes
+				continue ;;
+			sphinx.ext.*)
+				continue ;;
+			sphinxcontrib.*|sphinxext.*)
+				name=$(echo "${value}" | tr 'A-Z._' 'a-z--') ;;
+			*)
+				name=$(echo "${value%%.*}" | tr 'A-Z_' 'a-z-') ;;
+			esac
+			addDepend DOCS_BUILD_DEPENDS "${name}" ""
+			;;
+		theme)
+			case ${value} in
+			alabaster|agogo|basic|bizstyle|classic|default|epub|haiku|nature|pyramid|scrolls|sphinxdoc|traditional)
+				;;
+			*theme*|furo)
+				addDepend DOCS_BUILD_DEPENDS "$(echo "${value}" | tr 'A-Z_' 'a-z-')" "" ;;
+			*)
+				hold "conf.py uses the theme \"${value}\", so check that DOCS_BUILD_DEPENDS provides it" ;;
+			esac
+			;;
+		esac
+	done < "${tmp}/conf"
+	if [ "${autodoc}" = yes ]; then
+		if grep -qE '^[^/]+/src/' "${tmp}/list"; then
+			docsPath='${WRKSRC}/src'
+		else
+			docsPath='${WRKSRC}'
+		fi
+		hold "conf.py uses autodoc, so check that DOCS_BUILD_DEPENDS has what the package imports"
 	fi
 }
 
@@ -403,6 +537,9 @@ license=
 licenseComb=
 licenseFile=
 compiled=no
+usePython="autoplist pep517"
+docsDir=
+docsPath=
 mkdir -p "${tmp}/vars"
 : > "${tmp}/options"
 mkdir "${portdir}"
@@ -423,6 +560,24 @@ oldest=$(pmake -V _PYTHON_VERSIONS | tr ' ' '\n' | sed -n 's/^3\.\([0-9]*\)$/\1/
 	sort -n | head -n 1)
 self=$(echo "${project}" | tr 'A-Z' 'a-z' | sed -E 's/[-_.]+/-/g')
 parseRequirements "${oldest}" "${self}" > "${tmp}/records"
+
+mkdir "${tmp}/src"
+tar -xf "${archive}" -C "${tmp}/src"
+python=$(pmake -V PYTHON_CMD)
+if [ -x "${python}" ]; then
+	"${python}" -c 'import sys; print("\n".join(sys.stdlib_module_names))' > "${tmp}/stdlib"
+else
+	hold "${python} is not installed, so compare the imports with the dependencies by hand"
+	python=
+fi
+sed -nE 's#^[^/]+/(src/)?([A-Za-z_][A-Za-z0-9_]*)(/.*)?\.py$#\2#p' "${tmp}/list" |
+	sort -u > "${tmp}/own"
+cut -d '|' -f 3 "${tmp}/records" | tr '-' '_' | sed 'p; s/^python_//' | sort -u > "${tmp}/declared"
+confPath=$(grep -E '^[^/]+/(docs?|docs?/source)/conf\.py$' "${tmp}/list" | head -n 1) || :
+if [ -n "${confPath}" ]; then
+	docsDir=${confPath#*/}
+	docsDir=${docsDir%/conf.py}
+fi
 
 requiresPython=$(jq -r '.info.requires_python // empty' "${tmp}/json")
 if [ -n "${requiresPython}" ]; then
@@ -457,6 +612,10 @@ while IFS='|' read -r kind group name lower state marker; do
 			continue
 		fi
 		;;
+	docs)
+		[ -n "${docsDir}" ] || continue
+		variable=DOCS_BUILD_DEPENDS
+		;;
 	extra)
 		option=$(echo "${group}" | tr 'a-z.-' 'A-Z__')
 		grep -q "^${option}|" "${tmp}/options" || echo "${option}|${group}" >> "${tmp}/options"
@@ -477,9 +636,7 @@ while IFS='|' read -r kind group name lower state marker; do
 		fi
 		continue
 	fi
-	origin=$(originOf "${name}") || continue
-	package=$(make -C "${worktree}/${origin}" PORTSDIR="${worktree}" -V PKGBASE | sed -E 's/^py3[0-9]+t?-//')
-	echo "\${PYTHON_PKGNAMEPREFIX}${package}${lower:->=0}:${origin}@\${PY_FLAVOR}" >> "${tmp}/vars/${variable}"
+	addDepend "${variable}" "${name}" "${lower}"
 done < "${tmp}/records"
 
 if grep -qE '\.(c|cc|cpp|cxx|pyx|rs|f|f90)$|/Cargo\.toml$' "${tmp}/list"; then
@@ -489,9 +646,11 @@ if [ "${compiled}" = yes ]; then
 	hold "the source has compiled code, so check USES, USE_PYTHON=cython or cargo," \
 		"and strip the .so files"
 fi
+checkTests
+checkDocs
+[ -z "${python}" ] || checkImports
 uses=$(echo "${uses}" | tr ' ' '\n' | sort -u | tr '\n' ' ' | sed 's/ $//')
 
-checkImports
 writeMakefile
 git -C "${worktree}" add -N -- "${port}"
 echo "pkg-descr is the PyPI summary; expand it into a short paragraph before submitting."
