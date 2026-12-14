@@ -3,7 +3,7 @@
 # interactive shell to run "make test" in.
 set -eu
 
-jail=151Ramd64
+jail=152Ramd64
 ptname=HEAD
 overlay=
 treesdir=/usr/local/poudriere/ports

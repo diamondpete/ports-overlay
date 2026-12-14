@@ -2,7 +2,7 @@
 # port, portdir, paths, outdir, tmp, dryRun, runTest and discard, and defines
 # undo to throw its edits away after a dry run.
 
-jail=151Ramd64
+jail=152Ramd64
 ptname=HEAD
 overlay=overlay
 treesdir=/usr/local/poudriere/ports

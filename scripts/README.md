@@ -367,7 +367,7 @@ It leaves the edits uncommitted, and prints the commands to finish by hand, if:
 It stops early if PyPI renamed the download, if the port sets `GH_TAGNAME` or
 `GH_TUPLE`, if it uses Go modules, or if its version comes from another file.
 
-`-t` builds in the usual `151Ramd64` jail and `HEAD` tree with the `overlay`
+`-t` builds in the usual `152Ramd64` jail and `HEAD` tree with the `overlay`
 overlay, so it cannot run while another build uses that jail and tree. Like any
 `testport`, it can remove the port's old package until the next bulk run.
 
