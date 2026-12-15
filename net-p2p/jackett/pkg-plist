@@ -335,6 +335,7 @@
 %%DATADIR%%/Definitions/magico.yml
 %%DATADIR%%/Definitions/magnetcat.yml
 %%DATADIR%%/Definitions/magnetdownload.yml
+%%DATADIR%%/Definitions/magnetissimo.yml
 %%DATADIR%%/Definitions/magnetz.yml
 %%DATADIR%%/Definitions/majomparade.yml
 %%DATADIR%%/Definitions/malayabits-api.yml
@@ -476,7 +477,6 @@
 %%DATADIR%%/Definitions/rockethd.yml
 %%DATADIR%%/Definitions/romanianmetaltorrents.yml
 %%DATADIR%%/Definitions/rousi-pro.yml
-%%DATADIR%%/Definitions/rudub.yml
 %%DATADIR%%/Definitions/rustorka.yml
 %%DATADIR%%/Definitions/rutor.yml
 %%DATADIR%%/Definitions/rutracker-ru.yml

@@ -7,7 +7,7 @@ NUGET_NUPKGS=	AngleSharp.Xml:1.4.0 \
 		BencodeNET:4.0.0 \
 		CommandLineParser:2.9.1 \
 		DotNet4.SocksProxy:1.4.0.1 \
-		FlareSolverrSharp:4.0.0 \
+		FlareSolverrSharp:5.0.4 \
 		Microsoft.AspNetCore.Http.Abstractions:2.3.14 \
 		Microsoft.AspNetCore.Http.Features:2.3.13 \
 		Microsoft.AspNetCore.Http:2.3.15 \
