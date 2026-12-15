@@ -80,6 +80,7 @@
 %%DATADIR%%/Definitions/angel-of-liberty.yml
 %%DATADIR%%/Definitions/anibt.yml
 %%DATADIR%%/Definitions/animebybelka.yml
+%%DATADIR%%/Definitions/animecove-api.yml
 %%DATADIR%%/Definitions/animelayer.yml
 %%DATADIR%%/Definitions/animetorrentsro.yml
 %%DATADIR%%/Definitions/animetosho-xyz.yml
@@ -628,6 +629,7 @@
 %%DATADIR%%/Definitions/xwtorrents2fa.yml
 %%DATADIR%%/Definitions/xxxclub.yml
 %%DATADIR%%/Definitions/xxxtor.yml
+%%DATADIR%%/Definitions/yemapt.yml
 %%DATADIR%%/Definitions/yggreborn-api.yml
 %%DATADIR%%/Definitions/yts.yml
 %%DATADIR%%/Definitions/yuscene-api.yml
