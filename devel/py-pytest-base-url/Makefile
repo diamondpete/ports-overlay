@@ -20,8 +20,8 @@ TEST_DEPENDS=	${PYTHON_PKGNAMEPREFIX}packaging>=0:devel/py-packaging@${PY_FLAVOR
 		${PYTHON_PKGNAMEPREFIX}pytest-localserver>=0.7.1:devel/py-pytest-localserver@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}pytest-metadata>=0:devel/py-pytest-metadata@${PY_FLAVOR}
 
-USES=		python
-USE_PYTHON=	autoplist concurrent pep517 pytest
+USES=		pytest python
+USE_PYTHON=	autoplist concurrent pep517
 
 NO_ARCH=	yes
 
