@@ -64,6 +64,7 @@
 %%DATADIR%%/Definitions/4thd.yml
 %%DATADIR%%/Definitions/52bt.yml
 %%DATADIR%%/Definitions/52pt.yml
+%%DATADIR%%/Definitions/97d.yml
 %%DATADIR%%/Definitions/Bittorrentfiles.yml
 %%DATADIR%%/Definitions/abnormal-api.yml
 %%DATADIR%%/Definitions/abtorrents.yml
@@ -487,6 +488,7 @@
 %%DATADIR%%/Definitions/sbpt.yml
 %%DATADIR%%/Definitions/scenerush.yml
 %%DATADIR%%/Definitions/scenetime-api.yml
+%%DATADIR%%/Definitions/secretcinema.yml
 %%DATADIR%%/Definitions/seedcore-api.yml
 %%DATADIR%%/Definitions/seedfile.yml
 %%DATADIR%%/Definitions/seedpool-api.yml
