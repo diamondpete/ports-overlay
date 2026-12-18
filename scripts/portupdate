@@ -163,6 +163,7 @@ applyRequirements() {
 	: > "${tmp}/python"
 	: > "${tmp}/tests"
 	: > "${tmp}/added"
+	: > "${tmp}/changed"
 	awk -v dir="${tmp}" "${extraPurpose}${named}"'
 	function purpose(line) {
 		if (!match(line, /extra *== *["\047][^"\047]+/))
@@ -182,6 +183,8 @@ applyRequirements() {
 			wanted[named($2)] = 1
 		else if ($1 != "python")
 			raw = raw "\n" tolower($0)
+		if (($1 == "run" || $1 == "build") && !index($0, ";"))
+			plain[$1 " " named($2)] = 1
 		next
 	}
 	$2 == "python" {
@@ -201,8 +204,11 @@ applyRequirements() {
 			print named($3) > (dir "/tests")
 		next
 	}
-	$1 == ">" && ($2 == "run" || $2 == "build") && !index($0, ";") && !(($2 " " named($3)) in had) {
-		print $2, named($3), substr($0, length($1 " " $2 " ") + 1) > (dir "/added")
+	$1 == "<" && ($2 == "run" || $2 == "build") && (($2 " " named($3)) in plain) { next }
+	$1 == ">" && ($2 == "run" || $2 == "build") && !index($0, ";") {
+		key = $2 " " named($3)
+		if (!seen[key]++)
+			print $2, named($3), substr($0, length($1 " " $2 " ") + 1) > (dir "/" ((key in had) ? "changed" : "added"))
 		next
 	}
 	{
@@ -224,6 +230,10 @@ applyRequirements() {
 		addRequirement "${kind}" "${name}" "${spec}" ||
 			echo "+ ${kind} ${spec}" >> "${tmp}/unhandled"
 	done 3< "${tmp}/added"
+	while read -r kind name spec <&3; do
+		changeRequirement "${kind}" "${name}" "${spec}" ||
+			echo "+ ${kind} ${spec}" >> "${tmp}/unhandled"
+	done 3< "${tmp}/changed"
 	testDepends=$(pmake -V TEST_DEPENDS | tr ' ' '\n')
 	if [ -n "${testDepends}" ]; then
 		sort -u "${tmp}/tests" | while read -r name; do
@@ -339,11 +349,20 @@ treeVersion() {
 # A requirement's version bounds as a dependency suffix, or nothing when they
 # use an operator a dependency cannot express.
 portBound() {
-	bound=$(echo "$1" | sed 's/;.*//; s/[()[:space:]]//g; s/^[A-Za-z0-9._-]*//; s/^\[[^]]*\]//; s/,//g')
+	bound=$(echo "$1" | sed 's/;.*//; s/[()[:space:]]//g; s/^[A-Za-z0-9._-]*//; s/^\[[^]]*\]//')
 	if [ -z "${bound}" ]; then
 		echo '>=0'
-	elif echo "${bound}" | grep -qE '^([<>]=?[0-9][0-9A-Za-z.]*)+$'; then
-		echo "${bound}"
+	elif echo "${bound}" | grep -qE '^[<>]=?[0-9][0-9A-Za-z.]*(,[<>]=?[0-9][0-9A-Za-z.]*)*$'; then
+		echo "${bound}" | tr ',' '\n' | sort -r | tr -d '\n'
+	fi
+}
+
+# Say so when the tree's port $1 does not meet bound $2 yet.
+noteUnmet() {
+	if ! version=$(treeVersion "$1"); then
+		echo "note: could not read the version of $1, so check it meets $2"
+	elif ! meets "${version}" "$2"; then
+		echo "note: $1 is at ${version}, which does not meet $2 yet"
 	fi
 }
 
@@ -363,7 +382,7 @@ meets() {
 	done
 }
 
-# Add a new run or build requirement that a tree py- port meets, or fail so a
+# Add a new run or build requirement that has a tree py- port, or fail so a
 # person sees it.  $1 is run or build, $2 the normalized name, $3 the spec.
 addRequirement() {
 	variable=$(echo "$1" | tr a-z A-Z)_DEPENDS
@@ -373,8 +392,8 @@ addRequirement() {
 		return 0
 	fi
 	bound=$(portBound "$3")
-	version=$(treeVersion "${origin}") || return 1
-	[ -n "${bound}" ] && meets "${version}" "${bound}" || return 1
+	[ -n "${bound}" ] || return 1
+	noteUnmet "${origin}" "${bound}"
 	if grep -qE "^${variable}=" "${portdir}/Makefile"; then
 		mode=append
 	elif grep -qE "^${variable}[+?:!]=" "${portdir}/Makefile"; then
@@ -408,6 +427,37 @@ addRequirement() {
 	cp "${tmp}/Makefile" "${portdir}/Makefile"
 	pmake -V "${variable}" </dev/null | tr ' ' '\n' | grep -qE ":${origin}(@|\$)" ||
 		hold "adding $2 to ${variable} did not work"
+}
+
+# Rewrite the bound of a run or build requirement the port already lists at
+# the top level, or fail so a person sees it.  Arguments as addRequirement.
+changeRequirement() {
+	variable=$(echo "$1" | tr a-z A-Z)_DEPENDS
+	origin=$(treePort "$2")
+	bound=$(portBound "$3")
+	[ -n "${origin}" ] && [ -n "${bound}" ] || return 1
+	awk -v variable="${variable}" -v origin="${origin}" -v bound="${bound}" '
+	/^\.[ \t]*(if|for)/ { depth++ }
+	/^\.[ \t]*end/ { depth-- }
+	!continued { inside = !depth && index($0, variable "=") == 1 }
+	{ continued = /\\$/ }
+	inside {
+		for (i = 1; i <= NF; i++) {
+			at = index($i, ":" origin)
+			rest = substr($i, at + length(origin) + 1)
+			if (!at || (rest != "" && rest !~ /^@/))
+				continue
+			name = substr($i, 1, at - 1)
+			sub(/[<>=].*/, "", name)
+			spot = index($0, $i)
+			$0 = substr($0, 1, spot - 1) name bound substr($0, spot + at - 1)
+			found = 1
+		}
+	}
+	{ print }
+	END { exit !found }' "${portdir}/Makefile" > "${tmp}/Makefile" || return 1
+	cp "${tmp}/Makefile" "${portdir}/Makefile"
+	noteUnmet "${origin}" "${bound}"
 }
 
 

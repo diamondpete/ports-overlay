@@ -367,7 +367,9 @@ A run does the following:
 3. Compares what the old and new sources say they require. It removes packages
    that are no longer required from `RUN_DEPENDS`, adds a new unconditional run
    or build requirement to `RUN_DEPENDS` or `BUILD_DEPENDS` when the tree has
-   its `py-` port at a version within upstream's bounds, and raises the Python version
+   its `py-` port, rewrites the bound of one the port already lists there to
+   upstream's, printing a note when the tree's port does not meet the new bound
+   yet, and raises the Python version
    in `USES` once the project needs 3.13 or newer. It ignores changes to lint, docs and dev extras, and to test
    extras, unless the tests gain a package that `TEST_DEPENDS` lacks.
 4. Applies `portfmt` to the whole Makefile, puts its variables in the order
