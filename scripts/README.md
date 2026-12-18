@@ -344,6 +344,7 @@ With no argument it takes the origin of the port you are standing in.
 | `-f` | discards unfinished edits to any port in its checkout, for good |
 | `-h`, `--help` | shows the options |
 | `-i` | opens a `porttest` shell to run `make test`, and commits unless the port failed to build |
+| `-k` | runs `-t` and `-i` even when something needs a person; the port is still left uncommitted |
 | `-n` | shows the result, then undoes it |
 | `-t` | runs `poudriere testport` first and commits only if it passes |
 | `-v version` | uses this version instead of the latest one |
@@ -405,6 +406,7 @@ writes a `git format-patch -k` against `origin/HEAD` into the current directory:
 | `-f` | discards unfinished edits to any port in its checkout, for good |
 | `-h`, `--help` | shows the options |
 | `-i` | opens a `porttest` shell to run `make test`, and commits unless the port failed to build |
+| `-k` | runs `-t` and `-i` even when something needs a person; the port is still left uncommitted |
 | `-m maintainer` | sets `MAINTAINER`, instead of the `maintainer=` default at the top of the script (`ports@FreeBSD.org`) |
 | `-n` | shows the result, then undoes it |
 | `-p project` | looks up this PyPI project, when it is not the origin minus `py-` |
