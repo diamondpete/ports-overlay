@@ -1,6 +1,6 @@
 # Shared by portupdate and portcreate, which source it.  Each script sets
-# port, portdir, paths, outdir, tmp, dryRun, runTest, runShell and discard, and
-# defines undo to throw its edits away after a dry run.
+# port, portdir, paths, outdir, tmp, dryRun, runTest, runShell, keepGoing and
+# discard, and defines undo to throw its edits away after a dry run.
 
 jail=152Ramd64
 ptname=HEAD
@@ -283,7 +283,12 @@ conclude() {
 
 	# poudriere takes one ports tree, so the port goes in as an overlay that
 	# holds only it and comes before the usual ones.
-	if { [ "${runTest}" = yes ] || [ "${runShell}" = yes ]; } && [ ! -s "${tmp}/holds" ]; then
+	if { [ "${runTest}" = yes ] || [ "${runShell}" = yes ]; } &&
+		{ [ ! -s "${tmp}/holds" ] || [ "${keepGoing}" = yes ]; }; then
+		if [ -s "${tmp}/holds" ]; then
+			echo "Testing anyway, though it will not be committed, because:"
+			cat "${tmp}/holds"
+		fi
 		if poudriere ports -lnq | grep -qx "${testtree}"; then
 			die "poudriere already has a ports tree named ${testtree}"
 		fi
