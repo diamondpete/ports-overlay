@@ -11,13 +11,14 @@ poudriered=/usr/local/etc/poudriere.d
 
 usage() {
 	cat <<EOF
-usage: ${0##*/} [-hor] [-p tree] [-s option] [-u option] [origin]
+usage: ${0##*/} [-hor] [-O tree] [-p tree] [-s option] [-u option] [origin]
 
 Build a port and every dependency make test needs in a poudriere jail, then
 open a shell in the jail to run make test.  With no origin it takes the port
-in the current directory.
+in the current directory.  Exits 1 if the port itself failed to build.
 
   -h, --help   show this help
+  -O tree      add the overlay tree, ahead of the -o ones; repeatable
   -o           add the overlay and ports overlays
   -p tree      use this ports tree instead of ${ptname}
   -r           keep the shell as root instead of nobody
@@ -31,9 +32,11 @@ case " $* " in *" --help "*) usage; exit 0 ;; esac
 asRoot=no
 setForce="NLS DOCS"
 unsetForce=
-while getopts hop:rs:u: opt; do
+extra=
+while getopts hO:op:rs:u: opt; do
 	case ${opt} in
 	h)	usage; exit 0 ;;
+	O)	extra="${extra:+${extra} }${OPTARG}" ;;
 	o)	overlays="overlay ports" ;;
 	p)	ptname=${OPTARG} ;;
 	r)	asRoot=yes ;;
@@ -43,6 +46,7 @@ while getopts hop:rs:u: opt; do
 	esac
 done
 shift $((OPTIND - 1))
+overlays="${extra:+${extra} }${overlays}"
 
 if [ $# -eq 0 ]; then
 	port=$(make -VPKGORIGIN)
@@ -56,8 +60,9 @@ portdir=${portsdir}/${port%%@*}
 # poudriere takes a port from the first overlay that has it
 overlayFlags=${overlays:+$(printf ' -O %s' ${overlays})}
 for o in ${overlays}; do
-	if [ -d "${treesdir}/${o}/${port%%@*}" ]; then
-		portdir=${treesdir}/${o}/${port%%@*}
+	mnt=$(cat "${poudriered}/ports/${o}/mnt" 2>/dev/null) || mnt=${treesdir}/${o}
+	if [ -d "${mnt}/${port%%@*}" ]; then
+		portdir=${mnt}/${port%%@*}
 		break
 	fi
 done
@@ -104,7 +109,10 @@ fi
 
 # bulk -C cleans every origin it is given, so the port is rebuilt on its own
 # first; a failed port is left out of the shell's run so it can be debugged there
+built=yes
 if ! poudriere bulk -C -j "${jail}" -p "${ptname}" ${overlayFlags} ${port}; then
+	built=no
 	port=
 fi
 poudriere bulk -i -j "${jail}" -p "${ptname}" ${overlayFlags} ${port} ${depends}
+[ "${built}" = yes ]

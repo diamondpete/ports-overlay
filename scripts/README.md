@@ -231,12 +231,14 @@ first `poudriere bulk -C` builds just that origin, since `-C` cleans every
 origin on its command line and the interactive run lists the dependencies too.
 The dependencies are reused from the repository. If the port fails to build,
 the shell still opens, with its dependencies installed and the port left out,
-so you can rerun the failing step by hand.
+so you can rerun the failing step by hand, and the script exits 1 once you
+leave it.
 
 | Option | Effect |
 | --- | --- |
 | *(none)* | `HEAD` tree, no overlay |
 | `-h`, `--help` | shows the options |
+| `-O tree` | adds the `tree` overlay, ahead of the `-o` ones; repeatable |
 | `-o` | adds the `overlay` and `ports` overlays (`-O overlay -O ports`) |
 | `-p tree` | uses the `tree` ports tree, e.g. `-p 2026Q4` |
 | `-r` | stays root, see below |
@@ -333,6 +335,7 @@ With no argument it takes the origin of the port you are standing in.
 | *(none)* | update, commit and write the patch, without building |
 | `-f` | discards unfinished edits to any port in its checkout, for good |
 | `-h`, `--help` | shows the options |
+| `-i` | opens a `porttest.sh` shell to run `make test`, and commits unless the port failed to build |
 | `-n` | shows the result, then undoes it |
 | `-t` | runs `poudriere testport` first and commits only if it passes |
 | `-v version` | uses this version instead of the latest one |
@@ -368,7 +371,7 @@ It leaves the edits uncommitted, and prints the commands to finish by hand, if:
 - upstream's tests use a new package that `TEST_DEPENDS` lacks
 - `portlint -A` found an error
 - the port does not use autoplist, or has a `pkg-plist` as well
-- `-t` failed
+- `-t` failed, or the port failed to build under `-i`
 
 It stops early if PyPI renamed the download, if the port sets `GH_TAGNAME` or
 `GH_TUPLE`, if it uses Go modules, or if its version comes from another file.
@@ -392,6 +395,7 @@ writes a `git format-patch -k` against `origin/HEAD` into the current directory:
 | *(none)* | create, commit and write the patch, without building |
 | `-f` | discards unfinished edits to any port in its checkout, for good |
 | `-h`, `--help` | shows the options |
+| `-i` | opens a `porttest.sh` shell to run `make test`, and commits unless the port failed to build |
 | `-m maintainer` | sets `MAINTAINER`, instead of the `maintainer=` default at the top of the script (`ports@FreeBSD.org`) |
 | `-n` | shows the result, then undoes it |
 | `-p project` | looks up this PyPI project, when it is not the origin minus `py-` |

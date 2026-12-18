@@ -9,13 +9,15 @@ maintainer=ports@FreeBSD.org
 
 usage() {
 	cat <<EOF
-usage: ${0##*/} [-fhnt] [-m maintainer] [-p project] [-v version] category/py-name
+usage: ${0##*/} [-fhint] [-m maintainer] [-p project] [-v version] category/py-name
 
 Create a Python port from a PyPI project's latest release in ${worktree},
 commit it and write a patch into the current directory.
 
   -f             discard unfinished edits in ${worktree} first
   -h, --help     show this help
+  -i             open a porttest.sh shell to run make test, and commit unless
+                 the port failed to build
   -m maintainer  set MAINTAINER instead of ${maintainer}
   -n             show the result, then undo it
   -p project     look up this PyPI project instead of the origin minus py-
@@ -29,12 +31,14 @@ case " $* " in *" --help "*) usage; exit 0 ;; esac
 discard=no
 dryRun=no
 runTest=no
+runShell=no
 new=
 project=
-while getopts fhm:np:tv: opt; do
+while getopts fhim:np:tv: opt; do
 	case ${opt} in
 	f)	discard=yes ;;
 	h)	usage; exit 0 ;;
+	i)	runShell=yes ;;
 	m)	maintainer=${OPTARG} ;;
 	n)	dryRun=yes ;;
 	p)	project=${OPTARG} ;;

@@ -1,6 +1,6 @@
 # Shared by portupdate.sh and portcreate.sh, which source it.  Each script sets
-# port, portdir, paths, outdir, tmp, dryRun, runTest and discard, and defines
-# undo to throw its edits away after a dry run.
+# port, portdir, paths, outdir, tmp, dryRun, runTest, runShell and discard, and
+# defines undo to throw its edits away after a dry run.
 
 jail=152Ramd64
 ptname=HEAD
@@ -229,7 +229,7 @@ reorder() {
 }
 
 requireTools() {
-	[ "${runTest}" = no ] || set -- "$@" poudriere
+	[ "${runTest}" = no ] && [ "${runShell}" = no ] || set -- "$@" poudriere
 	for tool in "$@"; do
 		command -v "${tool}" >/dev/null || die "${tool} is not installed"
 	done
@@ -281,9 +281,9 @@ conclude() {
 		exit 0
 	fi
 
-	# testport takes one ports tree, so the port goes in as an overlay that
+	# poudriere takes one ports tree, so the port goes in as an overlay that
 	# holds only it and comes before the usual ones.
-	if [ "${runTest}" = yes ] && [ ! -s "${tmp}/holds" ]; then
+	if { [ "${runTest}" = yes ] || [ "${runShell}" = yes ]; } && [ ! -s "${tmp}/holds" ]; then
 		if poudriere ports -lnq | grep -qx "${testtree}"; then
 			die "poudriere already has a ports tree named ${testtree}"
 		fi
@@ -291,8 +291,14 @@ conclude() {
 		cp -R "${portdir}" "${tmp}/tree/${port}"
 		poudriere ports -c -p "${testtree}" -m null -M "${tmp}/tree"
 		registered=yes
-		poudriere testport -j "${jail}" -p "${ptname}" -O "${testtree}" $(printf ' -O %s' ${overlays}) "${port}" ||
-			hold "poudriere testport failed, see above"
+		if [ "${runTest}" = yes ]; then
+			poudriere testport -j "${jail}" -p "${ptname}" -O "${testtree}" $(printf ' -O %s' ${overlays}) "${port}" ||
+				hold "poudriere testport failed, see above"
+		fi
+		if [ "${runShell}" = yes ]; then
+			"$(dirname "$(realpath "$0")")/porttest.sh" -p "${ptname}" -O "${testtree}" -o "${port}" ||
+				hold "the port failed to build in porttest.sh, see above"
+		fi
 	fi
 
 	if [ -s "${tmp}/holds" ]; then
@@ -308,7 +314,7 @@ conclude() {
 
 	git -C "${worktree}" commit -q -m "${message}" -- ${paths}
 	git -C "${worktree}" format-patch -k -o "${outdir}" origin/HEAD
-	if [ "${runTest}" = no ]; then
+	if [ "${runTest}" = no ] && [ "${runShell}" = no ]; then
 		echo "Not build-tested."
 	fi
 }
