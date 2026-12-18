@@ -1,4 +1,4 @@
-# Shared by portupdate.sh and portcreate.sh, which source it.  Each script sets
+# Shared by portupdate and portcreate, which source it.  Each script sets
 # port, portdir, paths, outdir, tmp, dryRun, runTest, runShell and discard, and
 # defines undo to throw its edits away after a dry run.
 
@@ -296,8 +296,8 @@ conclude() {
 				hold "poudriere testport failed, see above"
 		fi
 		if [ "${runShell}" = yes ]; then
-			"$(dirname "$(realpath "$0")")/porttest.sh" -p "${ptname}" -O "${testtree}" -o "${port}" ||
-				hold "the port failed to build in porttest.sh, see above"
+			"$(dirname "$(realpath "$0")")/porttest" -p "${ptname}" -O "${testtree}" -o "${port}" ||
+				hold "the port failed to build in porttest, see above"
 		fi
 	fi
 
