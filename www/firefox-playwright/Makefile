@@ -1,5 +1,5 @@
 PORTNAME=	firefox-playwright
-DISTVERSION=	162.0
+DISTVERSION=	162.0.1
 CATEGORIES=	www
 MASTER_SITES=	MOZILLA/firefox/releases/${DISTVERSION}/source
 DISTNAME=	firefox-${DISTVERSION}
@@ -32,7 +32,7 @@ USE_MOZILLA=	-sqlite
 USES=		tar:xz
 CPE_PRODUCT=	firefox
 
-# keep in sync with www/py-playwright; DISTVERSION is its Firefox base
+# keep in sync with www/py-playwright
 PLAYWRIGHT_VERSION=	1.66.0
 
 USE_GITHUB=	nodefault
@@ -40,7 +40,7 @@ GH_TUPLE=	microsoft:playwright:v${PLAYWRIGHT_VERSION}:playwright
 
 WRKSRC=		${WRKDIR}/firefox-${DISTVERSION}
 
-EXTRA_PATCHES=	${WRKSRC_playwright}/browser_patches/firefox/patches/bootstrap.diff:-p1
+EXTRA_PATCHES=	${WRKDIR}/bootstrap.diff:-p1
 
 MOZILLA_PLIST_DIRS=	bin lib
 MOZ_OPTIONS=	--enable-application=browser \
@@ -57,9 +57,12 @@ BUILD_DEPENDS+=	${LOCALBASE}/share/wasi-sysroot/lib/wasm32-wasip1/libc++abi.a:de
 MOZ_OPTIONS+=	--with-wasi-sysroot=${LOCALBASE}/share/wasi-sysroot
 .endif
 
+# 162.0.1 fixes the StartupCache stall itself and drops the argument Playwright's hunk passes
 post-extract:
 	@${TAR} -xf ${DISTDIR}/${DISTFILE_playwright} \
 		-C ${WRKDIR} playwright-${PLAYWRIGHT_VERSION}/browser_patches/firefox
+	@${AWK} '/^diff --git /{skip = ($$3 == "a/startupcache/StartupCache.cpp")} !skip' \
+		${WRKSRC_playwright}/browser_patches/firefox/patches/bootstrap.diff > ${WRKDIR}/bootstrap.diff
 
 post-patch:
 	@${REINPLACE_CMD} -e 's|%%LOCALBASE%%|${LOCALBASE}|g' \
