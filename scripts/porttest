@@ -125,6 +125,7 @@ trap cleanup EXIT HUP INT TERM
 # copied into one of its own.
 if [ -n "${fromDir}" ]; then
 	tmp=$(mktemp -d /tmp/porttest.XXXXXX)
+	chmod 755 "${tmp}"
 	mkdir -p "${tmp}/${port%/*}"
 	cp -R "${fromDir}" "${tmp}/${port}"
 	poudriere ports -c -p "${dirtree}" -m null -M "${tmp}"

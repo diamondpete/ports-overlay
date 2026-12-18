@@ -287,6 +287,7 @@ conclude() {
 		if poudriere ports -lnq | grep -qx "${testtree}"; then
 			die "poudriere already has a ports tree named ${testtree}"
 		fi
+		chmod 755 "${tmp}"
 		mkdir -p "${tmp}/tree/${port%/*}"
 		cp -R "${portdir}" "${tmp}/tree/${port}"
 		poudriere ports -c -p "${testtree}" -m null -M "${tmp}/tree"
