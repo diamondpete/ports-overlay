@@ -7,7 +7,7 @@ set -eu
 
 usage() {
 	cat <<EOF
-usage: ${0##*/} [-fhnt] [-v version] [origin]
+usage: ${0##*/} [-fhint] [-v version] [origin]
 
 Update a port to its latest PyPI or GitHub release in ${worktree},
 commit it and write a patch into the current directory.  With no origin it
@@ -15,6 +15,8 @@ takes the port in the current directory.
 
   -f           discard unfinished edits in ${worktree} first
   -h, --help   show this help
+  -i           open a porttest.sh shell to run make test, and commit unless
+               the port failed to build
   -n           show the result, then undo it
   -t           run poudriere testport, and commit only if it passes
   -v version   use this version instead of the latest one
@@ -26,11 +28,13 @@ case " $* " in *" --help "*) usage; exit 0 ;; esac
 discard=no
 dryRun=no
 runTest=no
+runShell=no
 new=
-while getopts fhntv: opt; do
+while getopts fhintv: opt; do
 	case ${opt} in
 	f)	discard=yes ;;
 	h)	usage; exit 0 ;;
+	i)	runShell=yes ;;
 	n)	dryRun=yes ;;
 	t)	runTest=yes ;;
 	v)	new=${OPTARG} ;;
