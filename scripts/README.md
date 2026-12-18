@@ -214,14 +214,14 @@ package set moved, since that is when those lines are most likely stale.
 `shells/powershell/nuget.mk` applies. The first run normalises a few lines that
 had drifted from that order.
 
-## porttest.sh
+## porttest
 
 Builds a port and every dependency `make test` walks through — `FETCH`,
 `EXTRACT`, `PATCH`, `BUILD`, `LIB`, `RUN` and `TEST_DEPENDS` — in a poudriere
 jail, then leaves you in the jail to run `make test` by hand:
 
 ```sh
-./scripts/porttest.sh devel/py-pytest-services
+./scripts/porttest devel/py-pytest-services
 ```
 
 With no argument it takes the origin of the port you are standing in.
@@ -251,7 +251,7 @@ the jail gets the dependencies of that option set. To test only
 `www/py-playwright`'s Chromium, without its Firefox runs:
 
 ```sh
-./scripts/porttest.sh -o -u FIREFOX -u LINUX www/py-playwright
+./scripts/porttest -o -u FIREFOX -u LINUX www/py-playwright
 ```
 
 Dependencies are read from the first overlay with a copy of the port when
@@ -271,7 +271,7 @@ on disk. `TMPFS_BLACKLIST` does not help here: it covers the builds poudriere
 runs itself, while `make test` in the shell uses the jail's own tmpfs, capped
 by `TMPFS_LIMIT`. Large suites such as `www/py-playwright`'s fill that.
 
-Pass `-r` to stay root instead (`./scripts/porttest.sh -r news/sabnzbd`), for
+Pass `-r` to stay root instead (`./scripts/porttest -r news/sabnzbd`), for
 suites such as permission tests that expect it. The file then holds
 `BUILD_AS_NON_ROOT=no`, which has to be explicit because poudriere defaults to
 non-root whenever `CCACHE_DIR` is unset.
@@ -318,14 +318,14 @@ _TEST_USER!=	id -un
 TEST_ENV=	USER=${_TEST_USER}
 ```
 
-## portupdate.sh
+## portupdate
 
 Updates a port in the ports tree to its latest PyPI or GitHub release, commits
 it as `category/port: update to <version>` and writes a `git format-patch -k`
 against `origin/HEAD` into the current directory:
 
 ```sh
-./scripts/portupdate.sh devel/py-pytest-asyncio
+./scripts/portupdate devel/py-pytest-asyncio
 ```
 
 With no argument it takes the origin of the port you are standing in.
@@ -335,12 +335,12 @@ With no argument it takes the origin of the port you are standing in.
 | *(none)* | update, commit and write the patch, without building |
 | `-f` | discards unfinished edits to any port in its checkout, for good |
 | `-h`, `--help` | shows the options |
-| `-i` | opens a `porttest.sh` shell to run `make test`, and commits unless the port failed to build |
+| `-i` | opens a `porttest` shell to run `make test`, and commits unless the port failed to build |
 | `-n` | shows the result, then undoes it |
 | `-t` | runs `poudriere testport` first and commits only if it passes |
 | `-v version` | uses this version instead of the latest one |
 
-It needs `git`, `jq`, `portfmt`, `portlint` and `pkg`. It loads `portlib.sh`
+It needs `git`, `jq`, `portfmt`, `portlint` and `pkg`. It loads `portlib`
 from the directory the script really lives in, so install the two side by side,
 or link to the script.
 
@@ -380,14 +380,14 @@ It stops early if PyPI renamed the download, if the port sets `GH_TAGNAME` or
 and `ports` overlays, so it cannot run while another build uses that jail and tree. Like any
 `testport`, it can remove the port's old package until the next bulk run.
 
-## portcreate.sh
+## portcreate
 
 Creates a Python port from a PyPI project's latest release, adds it to its
 category's `SUBDIR`, commits it as `[NEW PORT] category/py-name: <COMMENT>` and
 writes a `git format-patch -k` against `origin/HEAD` into the current directory:
 
 ```sh
-./scripts/portcreate.sh www/py-flask-themes2
+./scripts/portcreate www/py-flask-themes2
 ```
 
 | Option | Effect |
@@ -395,14 +395,14 @@ writes a `git format-patch -k` against `origin/HEAD` into the current directory:
 | *(none)* | create, commit and write the patch, without building |
 | `-f` | discards unfinished edits to any port in its checkout, for good |
 | `-h`, `--help` | shows the options |
-| `-i` | opens a `porttest.sh` shell to run `make test`, and commits unless the port failed to build |
+| `-i` | opens a `porttest` shell to run `make test`, and commits unless the port failed to build |
 | `-m maintainer` | sets `MAINTAINER`, instead of the `maintainer=` default at the top of the script (`ports@FreeBSD.org`) |
 | `-n` | shows the result, then undoes it |
 | `-p project` | looks up this PyPI project, when it is not the origin minus `py-` |
 | `-t` | runs `poudriere testport` first and commits only if it passes |
 | `-v version` | uses this version instead of the latest one |
 
-It shares `portlib.sh`, the checkout and the closing steps with `portupdate.sh`,
+It shares `portlib`, the checkout and the closing steps with `portupdate`,
 and needs `fetch` as well. From PyPI and the sdist it writes:
 
 - `DISTNAME` when the sdist's name is not the port name, and `USES=zip` for a
@@ -440,7 +440,7 @@ hand, if:
   `setup.cfg`
 - `portlint -A` found an error, or `-t` failed
 
-## distclean.sh
+## distclean
 
 Runs `poudriere distclean -a` on the `HEAD` tree without deleting the
 distfiles of overlay ports. Run it as root on the poudriere host:

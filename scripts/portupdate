@@ -3,7 +3,7 @@
 # patch.  Anything that needs a person is left uncommitted.
 set -eu
 
-. "$(dirname "$(realpath "$0")")/portlib.sh"
+. "$(dirname "$(realpath "$0")")/portlib"
 
 usage() {
 	cat <<EOF
@@ -15,7 +15,7 @@ takes the port in the current directory.
 
   -f           discard unfinished edits in ${worktree} first
   -h, --help   show this help
-  -i           open a porttest.sh shell to run make test, and commit unless
+  -i           open a porttest shell to run make test, and commit unless
                the port failed to build
   -n           show the result, then undo it
   -t           run poudriere testport, and commit only if it passes

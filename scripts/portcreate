@@ -3,7 +3,7 @@
 # write a patch.  Anything that needs a person is left uncommitted.
 set -eu
 
-. "$(dirname "$(realpath "$0")")/portlib.sh"
+. "$(dirname "$(realpath "$0")")/portlib"
 
 maintainer=ports@FreeBSD.org
 
@@ -16,7 +16,7 @@ commit it and write a patch into the current directory.
 
   -f             discard unfinished edits in ${worktree} first
   -h, --help     show this help
-  -i             open a porttest.sh shell to run make test, and commit unless
+  -i             open a porttest shell to run make test, and commit unless
                  the port failed to build
   -m maintainer  set MAINTAINER instead of ${maintainer}
   -n             show the result, then undo it
