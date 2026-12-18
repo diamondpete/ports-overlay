@@ -4,7 +4,7 @@
 
 jail=152Ramd64
 ptname=HEAD
-overlay=overlay
+overlays="overlay ports"
 treesdir=/usr/local/poudriere/ports
 worktree=/usr/local/poudriere/portupdate
 testtree=portupdate
@@ -282,7 +282,7 @@ conclude() {
 	fi
 
 	# testport takes one ports tree, so the port goes in as an overlay that
-	# holds only it and comes before the usual one.
+	# holds only it and comes before the usual ones.
 	if [ "${runTest}" = yes ] && [ ! -s "${tmp}/holds" ]; then
 		if poudriere ports -lnq | grep -qx "${testtree}"; then
 			die "poudriere already has a ports tree named ${testtree}"
@@ -291,7 +291,7 @@ conclude() {
 		cp -R "${portdir}" "${tmp}/tree/${port}"
 		poudriere ports -c -p "${testtree}" -m null -M "${tmp}/tree"
 		registered=yes
-		poudriere testport -j "${jail}" -p "${ptname}" -O "${testtree}" -O "${overlay}" "${port}" ||
+		poudriere testport -j "${jail}" -p "${ptname}" -O "${testtree}" $(printf ' -O %s' ${overlays}) "${port}" ||
 			hold "poudriere testport failed, see above"
 	fi
 
