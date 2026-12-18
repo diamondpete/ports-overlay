@@ -50,17 +50,17 @@ CPE_VENDOR=	microsoft
 CPE_TARGET_SW=	linux
 USE_PYTHON=	autoplist concurrent pep517
 # Chromium (via ports) Test Results
-#   sync:  3822 passed, 86 skipped, 6 xfailed, 85 warnings
-#   async: 3927 passed, 86 skipped, 6 xfailed, 80 warnings
-# Firefox Test Results
-#   sync:  3624 passed, 269 skipped, 4 xfailed, 62 warnings
-#   async: 3725 passed, 273 skipped, 4 xfailed, 62 warnings
+#   sync:  3873 passed, 89 skipped, 6 xfailed, 85 warnings
+#   async: 3979 passed, 89 skipped, 6 xfailed, 85 warnings
+# Firefox (via ports) Test Results
+#   sync:  3688 passed, 278 skipped, 4 xfailed, 67 warnings
+#   async: 3790 passed, 282 skipped, 4 xfailed, 67 warnings
 #
 # Skipped Tests
 # test_signals: imports the installed playwright, not the staged one
 # padding_and_border: 12 pixels differ from upstream's golden image
-# headed: the Linux Firefox crashes on Xvfb
-# should_play_video_smoke: the Linux Firefox hangs playing MP4/Ogg
+# headed (FIREFOX off): the Linux Firefox crashes on Xvfb
+# should_play_video_smoke (FIREFOX off): the Linux Firefox hangs playing MP4/Ogg
 # window_orientation: www/chromium misses OrientationEvent set after launch
 PYTEST_IGNORED_TESTS=	test_signals \
 			should_take_into_account_padding_and_border
@@ -87,24 +87,27 @@ LINUX_BASE=	${linux_ARGS}
 
 XARCH:=		${ARCH:S/amd64/x64/:S/aarch64/arm64/}
 
-FIREFOX_IGNORED_TESTS=		test_headful \
-				should_ignore_page_pause_when_headed \
-				should_play_video_smoke
 _FIREFOX_SKIPPED_TESTS=		${_PYTEST_ALL_IGNORED_TESTS} \
 				${FIREFOX_IGNORED_TESTS}
 CHROMIUM_IGNORED_TESTS=		window_orientation
 _CHROMIUM_SKIPPED_TESTS=	${_PYTEST_ALL_IGNORED_TESTS} \
 				${CHROMIUM_IGNORED_TESTS}
 
-OPTIONS_DEFINE=		CHROMIUM FFMPEG LINUX
-OPTIONS_DEFAULT=	CHROMIUM FFMPEG LINUX
+OPTIONS_DEFINE=		CHROMIUM FFMPEG FIREFOX LINUX
+OPTIONS_DEFAULT=	CHROMIUM FFMPEG FIREFOX
 CHROMIUM_DESC=		Use www/chromium for Chromium
 FFMPEG_DESC=		Use multimedia/ffmpeg for video recording
+FIREFOX_DESC=		Use www/firefox-playwright for Firefox
 LINUX_DESC=		Install Linux libraries for downloaded browsers
 
 CHROMIUM_RUN_DEPENDS=	chromium>0:www/chromium
 CHROMIUM_VARS=		_TEST_BROWSERS+=chromium
 FFMPEG_RUN_DEPENDS=	ffmpeg>0:multimedia/ffmpeg
+FIREFOX_RUN_DEPENDS=	firefox-playwright>0:www/firefox-playwright
+FIREFOX_VARS=		_TEST_BROWSERS+=firefox
+FIREFOX_VARS_OFF=	FIREFOX_IGNORED_TESTS+=test_headful \
+			FIREFOX_IGNORED_TESTS+=should_ignore_page_pause_when_headed \
+			FIREFOX_IGNORED_TESTS+=should_play_video_smoke
 LINUX_RUN_DEPENDS=	${LINUX_DEPENDS}
 LINUX_USES=		linux:rl9
 LINUX_VARS=		_TEST_BROWSERS+=firefox
@@ -154,6 +157,14 @@ post-install-FFMPEG-on:
 		-e 's|_install: (force) => this._downloadExecutable(ffmpeg, force, ffmpegExecutable)|_install: () => Promise.resolve()|' \
 		${STAGEDIR}${PYTHONPREFIX_SITELIBDIR}/playwright/driver/package/lib/coreBundle.js
 
+post-install-FIREFOX-on:
+# use www/firefox-playwright
+	@${REINPLACE_CMD} \
+		-i '' \
+		-e 's|findExecutablePath(firefox.dir, "firefox")|"${LOCALBASE}/bin/firefox-playwright"|' \
+		-e 's|_install: (force) => this._downloadExecutable(firefox, force, firefoxExecutable)|_install: () => Promise.resolve()|' \
+		${STAGEDIR}${PYTHONPREFIX_SITELIBDIR}/playwright/driver/package/lib/coreBundle.js
+
 pre-test:
 	@${MKDIR} ${TEST_WRKSRC}
 	@${CP} -R ${WRKSRC}/tests ${WRKSRC}/pyproject.toml ${TEST_WRKSRC}
@@ -163,7 +174,7 @@ pre-test-LINUX-on:
 
 do-test:
 	@cd ${TEST_WRKSRC} && status=0; \
-	for browser in ${_TEST_BROWSERS}; do \
+	for browser in ${_TEST_BROWSERS:O:u}; do \
 		case $${browser} in \
 		firefox) \
 			select="--browser firefox"; \
