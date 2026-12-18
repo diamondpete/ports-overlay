@@ -224,7 +224,15 @@ jail, then leaves you in the jail to run `make test` by hand:
 ./scripts/porttest devel/py-pytest-services
 ```
 
-With no argument it takes the origin of the port you are standing in.
+With no argument it takes the origin of the port you are standing in. An
+argument that starts with `/` or `.` is a port directory, tested as it is: the
+script copies it into a temporary tree, registers that as the `porttest`
+overlay ahead of all others, and removes it on exit. Use it for a port that
+`portupdate` left in its checkout:
+
+```sh
+porttest /usr/local/poudriere/portupdate/devel/py-rapidfuzz
+```
 
 The port itself is always rebuilt, even when its version has not changed: a
 first `poudriere bulk -C` builds just that origin, since `-C` cleans every
