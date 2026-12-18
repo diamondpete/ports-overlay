@@ -1,3 +1,5 @@
-TIMESTAMP = 1796245693
+TIMESTAMP = 1797528176
 SHA256 (firefox-162.0.source.tar.xz) = a153aa09209517df35a7adf2c74a2b91d10f0a7f39603387e6cd926c3074d635
 SIZE (firefox-162.0.source.tar.xz) = 822339352
+SHA256 (microsoft-playwright-v1.66.0_GH0.tar.gz) = d8ebe0afbb692c530f48eb697cdedec13b4a3c7fb0fb286c9fff638d4cbdda7b
+SIZE (microsoft-playwright-v1.66.0_GH0.tar.gz) = 40962498

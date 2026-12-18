@@ -1,14 +1,15 @@
-PORTNAME=	firefox
+PORTNAME=	firefox-playwright
 DISTVERSION=	162.0
-PORTEPOCH=	2
-CATEGORIES=	www wayland
-MASTER_SITES=	MOZILLA/${PORTNAME}/releases/${DISTVERSION}${DISTVERSIONSUFFIX}/source \
-		MOZILLA/${PORTNAME}/candidates/${DISTVERSION}${DISTVERSIONSUFFIX}-candidates/build1/source
-DISTFILES=	${DISTNAME}.source${EXTRACT_SUFX}
+CATEGORIES=	www
+MASTER_SITES=	MOZILLA/firefox/releases/${DISTVERSION}/source
+DISTNAME=	firefox-${DISTVERSION}
+DISTFILES=	${DISTNAME}.source.tar.xz
+EXTRACT_ONLY=	${DISTNAME}.source.tar.xz
 
-MAINTAINER=	gecko@FreeBSD.org
-COMMENT=	Web browser based on the browser portion of Mozilla
-WWW=		https://www.firefox.com/
+MAINTAINER=	lazeraman@gmail.com
+COMMENT=	Firefox with the Juggler protocol for Playwright
+WWW=		https://www.firefox.com/ \
+		https://playwright.dev/
 
 NOT_FOR_ARCHS=		i386
 NOT_FOR_ARCHS_REASON=	fails to build: rust needs more address space than platform can provide
@@ -26,17 +27,24 @@ BUILD_DEPENDS=	nspr>=4.32:devel/nspr \
 		zip:archivers/zip
 
 USE_GECKO=	gecko
-CONFLICTS_INSTALL=	firefox-esr
 USE_MOZILLA=	-sqlite
 
 USES=		tar:xz
-# helpful when testing beta
-WRKSRC=		${WRKDIR}/${PORTNAME}-${DISTVERSION}
+CPE_PRODUCT=	firefox
 
-FIREFOX_ICON=		${MOZILLA}.png
-FIREFOX_ICON_SRC=	${PREFIX}/lib/${MOZILLA}/browser/chrome/icons/default/default48.png
+# keep in sync with www/py-playwright; DISTVERSION is its Firefox base
+PLAYWRIGHT_VERSION=	1.66.0
+
+USE_GITHUB=	nodefault
+GH_TUPLE=	microsoft:playwright:v${PLAYWRIGHT_VERSION}:playwright
+
+WRKSRC=		${WRKDIR}/firefox-${DISTVERSION}
+
+EXTRA_PATCHES=	${WRKSRC_playwright}/browser_patches/firefox/patches/bootstrap.diff:-p1
+
+MOZILLA_PLIST_DIRS=	bin lib
 MOZ_OPTIONS=	--enable-application=browser \
-		--enable-official-branding
+		--with-app-name=${MOZILLA}
 
 .include "${.CURDIR}/../../www/firefox/Makefile.options"
 
@@ -50,16 +58,19 @@ MOZ_OPTIONS+=	--with-wasi-sysroot=${LOCALBASE}/share/wasi-sysroot
 .endif
 
 post-extract:
-	@${SED} -e 's|@FIREFOX_ICON@|${FIREFOX_ICON:R}|;s|@MOZILLA@|${MOZILLA}|' \
-		<${FILESDIR}/firefox.desktop.in >${WRKDIR}/${MOZILLA_EXEC_NAME}.desktop
+	@${TAR} -xf ${DISTDIR}/${DISTFILE_playwright} \
+		-C ${WRKDIR} playwright-${PLAYWRIGHT_VERSION}/browser_patches/firefox
 
 post-patch:
 	@${REINPLACE_CMD} -e 's|%%LOCALBASE%%|${LOCALBASE}|g' \
 		${WRKSRC}/browser/app/nsBrowserApp.cpp
+	@${CP} -R ${WRKSRC_playwright}/browser_patches/firefox/juggler ${WRKSRC}/juggler
 
 post-install:
-	${INSTALL_DATA} ${WRKDIR}/${MOZILLA_EXEC_NAME}.desktop ${STAGEDIR}${PREFIX}/share/applications
-	${MKDIR} ${STAGEDIR}${PREFIX}/share/pixmaps
-	${LN} -sf ${FIREFOX_ICON_SRC} ${STAGEDIR}${PREFIX}/share/pixmaps/${FIREFOX_ICON}
+	${INSTALL_DATA} ${WRKSRC_playwright}/browser_patches/firefox/preferences/playwright.cfg \
+		${STAGEDIR}${PREFIX}/lib/${MOZILLA}
+	${MKDIR} ${STAGEDIR}${PREFIX}/lib/${MOZILLA}/defaults/pref
+	${INSTALL_DATA} ${WRKSRC_playwright}/browser_patches/firefox/preferences/00-playwright-prefs.js \
+		${STAGEDIR}${PREFIX}/lib/${MOZILLA}/defaults/pref
 
 .include <bsd.port.mk>
