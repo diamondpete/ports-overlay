@@ -135,6 +135,7 @@ applyRequirements() {
 	: > "${tmp}/dropped"
 	: > "${tmp}/python"
 	: > "${tmp}/tests"
+	: > "${tmp}/added"
 	awk -v dir="${tmp}" "${extraPurpose}${named}"'
 	function purpose(line) {
 		if (!match(line, /extra *== *["\047][^"\047]+/))
@@ -146,6 +147,7 @@ applyRequirements() {
 	FILENAME ~ /\/old$/ {
 		if ($1 == "extra" && purpose($0) == "test")
 			tested[named($2)] = 1
+		had[$1 " " named($2)] = 1
 		next
 	}
 	FILENAME ~ /\/new$/ {
@@ -172,6 +174,10 @@ applyRequirements() {
 			print named($3) > (dir "/tests")
 		next
 	}
+	$1 == ">" && ($2 == "run" || $2 == "build") && !index($0, ";") && !(($2 " " named($3)) in had) {
+		print $2, named($3), substr($0, length($1 " " $2 " ") + 1) > (dir "/added")
+		next
+	}
 	{
 		sign = $1 == "<" ? "-" : "+"
 		print sign, substr($0, 3) > (dir "/unhandled")
@@ -187,6 +193,10 @@ applyRequirements() {
 	while read -r name when; do
 		dropDependency "${name}" "${when}"
 	done < "${tmp}/dropped"
+	while read -r kind name spec <&3; do
+		addRequirement "${kind}" "${name}" "${spec}" ||
+			echo "+ ${kind} ${spec}" >> "${tmp}/unhandled"
+	done 3< "${tmp}/added"
 	testDepends=$(pmake -V TEST_DEPENDS | tr ' ' '\n')
 	if [ -n "${testDepends}" ]; then
 		sort -u "${tmp}/tests" | while read -r name; do
@@ -270,26 +280,107 @@ explainRequirements() {
 			echo "        the port does not list it"
 		fi
 		[ -n "${after}" ] || continue
-		origin=
-		for candidate in "${name}" "$(echo "${name}" | tr - _)" "$(echo "${name}" | tr - .)"; do
-			for dir in "${worktree}"/*/py-"${candidate}"; do
-				if [ -f "${dir}/Makefile" ]; then
-					origin=${dir#"${worktree}"/}
-					break 2
-				fi
-			done
-		done
+		origin=$(treePort "${name}")
 		if [ -z "${origin}" ]; then
 			echo "        the tree has no py-${name} port"
 			continue
 		fi
-		version=$(make -C "${worktree}/${origin}" PORTSDIR="${worktree}" -V PORTVERSION </dev/null 2>/dev/null) ||
-			version="an unknown version"
-		bound=$(echo "${after}" | sed 's/;.*//; s/^[A-Za-z0-9._-]*//; s/^\[[^]]*\]//; s/[()[:space:],]//g')
-		echo "${bound}" | grep -qE '^([<>]=?[0-9][0-9A-Za-z.]*)+$' || bound='>0'
+		version=$(treeVersion "${origin}") || version="an unknown version"
+		bound=$(portBound "${after}")
+		[ -n "${bound}" ] || bound='>0'
 		echo "        ${origin} is at ${version}; for ${variable}:"
-		echo "        \${PYTHON_PKGNAMEPREFIX}${origin##*/py-}${bound}:${origin}@\${PY_FLAVOR}"
+		echo "        $(dependencyLine "${origin}" "${bound}")"
 	done
+}
+
+# The tree's py- port for a normalized PyPI name.
+treePort() {
+	for candidate in "$1" "$(echo "$1" | tr - _)" "$(echo "$1" | tr - .)"; do
+		for dir in "${worktree}"/*/py-"${candidate}"; do
+			if [ -f "${dir}/Makefile" ]; then
+				echo "${dir#"${worktree}"/}"
+				return 0
+			fi
+		done
+	done
+}
+
+treeVersion() {
+	make -C "${worktree}/$1" PORTSDIR="${worktree}" -V PORTVERSION </dev/null 2>/dev/null
+}
+
+# A requirement's version bounds as a dependency suffix, or nothing when they
+# use an operator a dependency cannot express.
+portBound() {
+	bound=$(echo "$1" | sed 's/;.*//; s/[()[:space:]]//g; s/^[A-Za-z0-9._-]*//; s/^\[[^]]*\]//; s/,//g')
+	if [ -z "${bound}" ]; then
+		echo '>0'
+	elif echo "${bound}" | grep -qE '^([<>]=?[0-9][0-9A-Za-z.]*)+$'; then
+		echo "${bound}"
+	fi
+}
+
+dependencyLine() {
+	echo "\${PYTHON_PKGNAMEPREFIX}${1##*/py-}$2:$1@\${PY_FLAVOR}"
+}
+
+# Whether version $1 meets every bound in $2.
+meets() {
+	echo "$2" | grep -oE '[<>]=?[^<>]+' | while read -r part; do
+		limit=${part#[<>]}
+		limit=${limit#=}
+		case ${part%"${limit}"}$(pkg version -t "$1" "${limit}") in
+		'>=>'|'>=='|'>>'|'<=<'|'<=='|'<<') ;;
+		*) exit 1 ;;
+		esac
+	done
+}
+
+# Add a new run or build requirement that a tree py- port meets, or fail so a
+# person sees it.  $1 is run or build, $2 the normalized name, $3 the spec.
+addRequirement() {
+	variable=$(echo "$1" | tr a-z A-Z)_DEPENDS
+	origin=$(treePort "$2")
+	[ -n "${origin}" ] || return 1
+	if pmake -V "${variable}" </dev/null | tr ' ' '\n' | grep -qE ":${origin}(@|\$)"; then
+		return 0
+	fi
+	bound=$(portBound "$3")
+	version=$(treeVersion "${origin}") || return 1
+	[ -n "${bound}" ] && meets "${version}" "${bound}" || return 1
+	if grep -qE "^${variable}=" "${portdir}/Makefile"; then
+		mode=append
+	elif grep -qE "^${variable}[+?:!]=" "${portdir}/Makefile"; then
+		return 1
+	else
+		mode=create
+	fi
+	if [ "${variable}" = BUILD_DEPENDS ]; then
+		following='^(RUN_DEPENDS|TEST_DEPENDS|USES)='
+	else
+		following='^(TEST_DEPENDS|USES)='
+	fi
+	awk -v variable="${variable}" -v mode="${mode}" -v following="${following}" \
+		-v line="$(dependencyLine "${origin}" "${bound}")" '
+	/^\.[ \t]*(if|for)/ { depth++ }
+	/^\.[ \t]*end/ { depth-- }
+	done || depth { print; next }
+	mode == "append" && index($0, variable "=") == 1 { inside = 1 }
+	inside && !/\\$/ {
+		print $0 " \\"
+		print "\t\t" line
+		inside = 0
+		done = 1
+		next
+	}
+	mode == "create" && $0 ~ following {
+		print variable "=\t" line
+		done = 1
+	}
+	{ print }' "${portdir}/Makefile" > "${tmp}/Makefile"
+	cp "${tmp}/Makefile" "${portdir}/Makefile"
+	pmake -V "${variable}" </dev/null | tr ' ' '\n' | grep -qE ":${origin}(@|\$)" ||
+		hold "adding $2 to ${variable} did not work"
 }
 
 
