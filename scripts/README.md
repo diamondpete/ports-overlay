@@ -350,7 +350,9 @@ A run does the following:
 2. Sets the version, drops `PORTREVISION` and runs `make makesum`. A Cargo port
    also gets `make cargo-crates-merge`.
 3. Compares what the old and new sources say they require. It removes packages
-   that are no longer required from `RUN_DEPENDS`, and raises the Python version
+   that are no longer required from `RUN_DEPENDS`, adds a new unconditional run
+   or build requirement to `RUN_DEPENDS` or `BUILD_DEPENDS` when the tree has
+   its `py-` port at a version within upstream's bounds, and raises the Python version
    in `USES` once the project needs 3.13 or newer. It ignores changes to lint, docs and dev extras, and to test
    extras, unless the tests gain a package that `TEST_DEPENDS` lacks.
 4. Applies `portfmt` to the whole Makefile, puts its variables in the order
@@ -358,7 +360,9 @@ A run does the following:
 
 It leaves the edits uncommitted, and prints the commands to finish by hand, if:
 
-- the requirements changed in any other way, or could not be compared
+- the requirements changed in any other way, or could not be compared; for each
+  change it shows the old and new form, what the Makefile lists for it, and the
+  tree's `py-` port with its version and the dependency line to add
 - upstream's tests use a new package that `TEST_DEPENDS` lacks
 - `portlint -A` found an error
 - the port does not use autoplist, or has a `pkg-plist` as well
