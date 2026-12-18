@@ -236,7 +236,7 @@ so you can rerun the failing step by hand.
 | Option | Effect |
 | --- | --- |
 | *(none)* | `HEAD` tree, no overlay |
-| `-o` | adds the `overlay` overlay (`-O overlay`) |
+| `-o` | adds the `overlay` and `ports` overlays (`-O overlay -O ports`) |
 | `-p tree` | uses the `tree` ports tree, e.g. `-p 2026Q4` |
 | `-r` | stays root, see below |
 | `-s option` | forces `option` on for the port under test; repeatable |
@@ -251,9 +251,9 @@ the jail gets the dependencies of that option set. To test only
 ./scripts/porttest.sh -o -u FIREFOX -u LINUX www/py-playwright
 ```
 
-Dependencies are read from the overlay's copy of the port when `-o` is given
-and the overlay has one, otherwise from the tree under
-`/usr/local/poudriere/ports/<tree>`.
+Dependencies are read from the first overlay with a copy of the port when
+`-o` is given, `overlay` before `ports`, which is the copy poudriere builds;
+otherwise from the tree under `/usr/local/poudriere/ports/<tree>`.
 
 The interactive shell runs as `nobody`, not root, because service fixtures
 spawn real daemons and some refuse to start as root — `memcached` exits with
@@ -368,7 +368,7 @@ It stops early if PyPI renamed the download, if the port sets `GH_TAGNAME` or
 `GH_TUPLE`, if it uses Go modules, or if its version comes from another file.
 
 `-t` builds in the usual `152Ramd64` jail and `HEAD` tree with the `overlay`
-overlay, so it cannot run while another build uses that jail and tree. Like any
+and `ports` overlays, so it cannot run while another build uses that jail and tree. Like any
 `testport`, it can remove the port's old package until the next bulk run.
 
 ## portcreate.sh
@@ -443,10 +443,10 @@ distclean -y    # remove without asking
 `-n` and `-y` go straight to poudriere; `-p tree` picks another tree, e.g.
 `-p 2026Q4`. Expect about 12 minutes, most of it poudriere reading the tree.
 
-`poudriere distclean -p overlay` cannot read the overlay, which has no `Mk/`,
-and without the overlay it would delete the distfiles of every overlay port
+`poudriere distclean -p overlay` cannot read an overlay, which has no `Mk/`,
+and without the overlays it would delete the distfiles of every overlay port
 that is ahead of the tree. poudriere ignores dotfiles, so for the run the
-script renames each distfile an overlay `distinfo` lists to
+script renames each distfile a `distinfo` in `overlay` or `ports` lists to
 `.overlay-keep.<name>`, and renames it back on exit. A run that was killed
 outright leaves them renamed; the next run restores them first. A bulk build
 running at the same time can re-fetch a hidden distfile, which is harmless.

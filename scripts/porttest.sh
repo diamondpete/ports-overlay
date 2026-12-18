@@ -5,7 +5,7 @@ set -eu
 
 jail=152Ramd64
 ptname=HEAD
-overlay=
+overlays=
 treesdir=/usr/local/poudriere/ports
 poudriered=/usr/local/etc/poudriere.d
 
@@ -14,7 +14,7 @@ setForce="NLS DOCS"
 unsetForce=
 while getopts op:rs:u: opt; do
 	case ${opt} in
-	o)	overlay=overlay ;;
+	o)	overlays="overlay ports" ;;
 	p)	ptname=${OPTARG} ;;
 	r)	asRoot=yes ;;
 	s)	setForce="${setForce} ${OPTARG}" ;;
@@ -33,9 +33,14 @@ fi
 portvar=$(echo "${port%%@*}" | tr / _)
 portsdir=${treesdir}/${ptname}
 portdir=${portsdir}/${port%%@*}
-if [ -n "${overlay}" ] && [ -d "${treesdir}/${overlay}/${port%%@*}" ]; then
-	portdir=${treesdir}/${overlay}/${port%%@*}
-fi
+# poudriere takes a port from the first overlay that has it
+overlayFlags=${overlays:+$(printf ' -O %s' ${overlays})}
+for o in ${overlays}; do
+	if [ -d "${treesdir}/${o}/${port%%@*}" ]; then
+		portdir=${treesdir}/${o}/${port%%@*}
+		break
+	fi
+done
 
 # make test runs every phase from fetch, so the shell needs all of their deps.
 # Entries are pattern:origin[:target]; keep the origin, never a trailing target.
@@ -79,7 +84,7 @@ fi
 
 # bulk -C cleans every origin it is given, so the port is rebuilt on its own
 # first; a failed port is left out of the shell's run so it can be debugged there
-if ! poudriere bulk -C -j "${jail}" -p "${ptname}" ${overlay:+-O "${overlay}"} ${port}; then
+if ! poudriere bulk -C -j "${jail}" -p "${ptname}" ${overlayFlags} ${port}; then
 	port=
 fi
-poudriere bulk -i -j "${jail}" -p "${ptname}" ${overlay:+-O "${overlay}"} ${port} ${depends}
+poudriere bulk -i -j "${jail}" -p "${ptname}" ${overlayFlags} ${port} ${depends}
