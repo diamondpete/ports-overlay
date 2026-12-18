@@ -39,6 +39,14 @@ undo() {
 trap cleanup EXIT
 trap 'exit 1' HUP INT PIPE TERM
 
+named='
+function named(text) {
+	match(text, /^[A-Za-z0-9][A-Za-z0-9._-]*/)
+	text = tolower(substr(text, 1, RLENGTH))
+	gsub(/[-_.]+/, "-", text)
+	return text
+}'
+
 raisePython() {
 	if [ -n "$1" ]; then before=$(minimumPython "$1"); else before=0; fi
 	after=$(minimumPython "$2")
@@ -127,13 +135,7 @@ applyRequirements() {
 	: > "${tmp}/dropped"
 	: > "${tmp}/python"
 	: > "${tmp}/tests"
-	awk -v dir="${tmp}" "${extraPurpose}"'
-	function named(text) {
-		match(text, /^[A-Za-z0-9][A-Za-z0-9._-]*/)
-		text = tolower(substr(text, 1, RLENGTH))
-		gsub(/[-_.]+/, "-", text)
-		return text
-	}
+	awk -v dir="${tmp}" "${extraPurpose}${named}"'
 	function purpose(line) {
 		if (!match(line, /extra *== *["\047][^"\047]+/))
 			return ""
@@ -195,8 +197,99 @@ applyRequirements() {
 	fi
 	if [ -s "${tmp}/unhandled" ]; then
 		hold "these requirement changes need a person:"
-		sed 's/^/      /' "${tmp}/unhandled" >> "${tmp}/holds"
+		explainRequirements >> "${tmp}/holds"
 	fi
+}
+
+# Pair the old and new form of each unhandled requirement, and say what the
+# port lists for it and the dependency line the tree's port would take.
+explainRequirements() {
+	awk "${named}"'
+	$2 == "run" || $2 == "build" || $2 == "extra" {
+		spec = substr($0, length($1 " " $2 " ") + 1)
+		group = ""
+		if (match(spec, /extra *== *["\047][^"\047]+/)) {
+			group = substr(spec, RSTART, RLENGTH)
+			sub(/^extra *== *["\047]/, "", group)
+			sub(/ *(;|and) *extra *== *["\047][^"\047]*["\047]/, "", spec)
+		}
+		key = $2 "|" named($3) "|" group
+		if (!(key in before) && !(key in after))
+			order[++count] = key
+		if ($1 == "-")
+			before[key] = spec
+		else
+			after[key] = spec
+		next
+	}
+	{ others = others "other||||" $0 "\n" }
+	END {
+		for (i = 1; i <= count; i++)
+			print order[i] "|" before[order[i]] "|" after[order[i]]
+		printf "%s", others
+	}' "${tmp}/unhandled" |
+	while IFS='|' read -r kind name group before after; do
+		case ${kind} in
+		other)
+			echo "      other packaging line: ${after}"
+			continue
+			;;
+		build)
+			what="build-system requirement"
+			variable=BUILD_DEPENDS
+			;;
+		run)
+			what="requirement"
+			variable=RUN_DEPENDS
+			;;
+		extra)
+			what="requirement of extra \"${group}\""
+			variable=$(echo "${group}" | tr 'a-z.-' 'A-Z__')_RUN_DEPENDS
+			;;
+		esac
+		if [ -z "${before}" ]; then
+			echo "      new ${what}: ${after}"
+		elif [ -z "${after}" ]; then
+			echo "      dropped ${what}: ${before}"
+		else
+			echo "      changed ${what}: ${before} -> ${after}"
+		fi
+		pattern=$(echo "${name}" | sed 's/-/[-_.]+/g')
+		listed=$(awk -v pattern="([}]|[[:space:]=])${pattern}([[][^]]*[]])?[<>=:]" '
+		/^[A-Za-z0-9_]+[+?:!]?=/ { variable = $0; sub(/[+?:!]?=.*/, "", variable) }
+		tolower($0) ~ pattern {
+			line = $0
+			if (line ~ /^[A-Za-z0-9_]+[+?:!]?=/)
+				sub(/^[^=]*=/, "", line)
+			gsub(/^[ \t]+|[ \t\\]+$/, "", line)
+			print variable ": " line
+		}' "${portdir}/Makefile")
+		if [ -n "${listed}" ]; then
+			echo "${listed}" | sed 's/^/        the port has, in /'
+		else
+			echo "        the port does not list it"
+		fi
+		[ -n "${after}" ] || continue
+		origin=
+		for candidate in "${name}" "$(echo "${name}" | tr - _)" "$(echo "${name}" | tr - .)"; do
+			for dir in "${worktree}"/*/py-"${candidate}"; do
+				if [ -f "${dir}/Makefile" ]; then
+					origin=${dir#"${worktree}"/}
+					break 2
+				fi
+			done
+		done
+		if [ -z "${origin}" ]; then
+			echo "        the tree has no py-${name} port"
+			continue
+		fi
+		version=$(make -C "${worktree}/${origin}" PORTSDIR="${worktree}" -V PORTVERSION </dev/null 2>/dev/null) ||
+			version="an unknown version"
+		bound=$(echo "${after}" | sed 's/;.*//; s/^[A-Za-z0-9._-]*//; s/^\[[^]]*\]//; s/[()[:space:],]//g')
+		echo "${bound}" | grep -qE '^([<>]=?[0-9][0-9A-Za-z.]*)+$' || bound='>0'
+		echo "        ${origin} is at ${version}; for ${variable}:"
+		echo "        \${PYTHON_PKGNAMEPREFIX}${origin##*/py-}${bound}:${origin}@\${PY_FLAVOR}"
+	done
 }
 
 
