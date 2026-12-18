@@ -5,17 +5,36 @@ set -eu
 
 . "$(dirname "$(realpath "$0")")/portlib.sh"
 
+usage() {
+	cat <<EOF
+usage: ${0##*/} [-fhnt] [-v version] [origin]
+
+Update a port to its latest PyPI or GitHub release in ${worktree},
+commit it and write a patch into the current directory.  With no origin it
+takes the port in the current directory.
+
+  -f           discard unfinished edits in ${worktree} first
+  -h, --help   show this help
+  -n           show the result, then undo it
+  -t           run poudriere testport, and commit only if it passes
+  -v version   use this version instead of the latest one
+EOF
+}
+
+case " $* " in *" --help "*) usage; exit 0 ;; esac
+
 discard=no
 dryRun=no
 runTest=no
 new=
-while getopts fntv: opt; do
+while getopts fhntv: opt; do
 	case ${opt} in
 	f)	discard=yes ;;
+	h)	usage; exit 0 ;;
 	n)	dryRun=yes ;;
 	t)	runTest=yes ;;
 	v)	new=${OPTARG} ;;
-	*)	echo "usage: ${0##*/} [-fnt] [-v version] [origin]" >&2; exit 1 ;;
+	*)	usage >&2; exit 1 ;;
 	esac
 done
 shift $((OPTIND - 1))

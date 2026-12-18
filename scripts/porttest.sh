@@ -9,17 +9,37 @@ overlays=
 treesdir=/usr/local/poudriere/ports
 poudriered=/usr/local/etc/poudriere.d
 
+usage() {
+	cat <<EOF
+usage: ${0##*/} [-hor] [-p tree] [-s option] [-u option] [origin]
+
+Build a port and every dependency make test needs in a poudriere jail, then
+open a shell in the jail to run make test.  With no origin it takes the port
+in the current directory.
+
+  -h, --help   show this help
+  -o           add the overlay and ports overlays
+  -p tree      use this ports tree instead of ${ptname}
+  -r           keep the shell as root instead of nobody
+  -s option    force option on for the port under test; repeatable
+  -u option    force option off for the port under test; repeatable
+EOF
+}
+
+case " $* " in *" --help "*) usage; exit 0 ;; esac
+
 asRoot=no
 setForce="NLS DOCS"
 unsetForce=
-while getopts op:rs:u: opt; do
+while getopts hop:rs:u: opt; do
 	case ${opt} in
+	h)	usage; exit 0 ;;
 	o)	overlays="overlay ports" ;;
 	p)	ptname=${OPTARG} ;;
 	r)	asRoot=yes ;;
 	s)	setForce="${setForce} ${OPTARG}" ;;
 	u)	unsetForce="${unsetForce:+${unsetForce} }${OPTARG}" ;;
-	*)	echo "usage: ${0##*/} [-or] [-p tree] [-s option] [-u option] [origin]" >&2; exit 1 ;;
+	*)	usage >&2; exit 1 ;;
 	esac
 done
 shift $((OPTIND - 1))
