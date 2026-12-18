@@ -8,14 +8,17 @@ ptname=HEAD
 overlays=
 treesdir=/usr/local/poudriere/ports
 poudriered=/usr/local/etc/poudriere.d
+dirtree=porttest
 
 usage() {
 	cat <<EOF
-usage: ${0##*/} [-hor] [-O tree] [-p tree] [-s option] [-u option] [origin]
+usage: ${0##*/} [-hor] [-O tree] [-p tree] [-s option] [-u option] [origin | dir]
 
 Build a port and every dependency make test needs in a poudriere jail, then
 open a shell in the jail to run make test.  With no origin it takes the port
-in the current directory.  Exits 1 if the port itself failed to build.
+in the current directory.  A dir starting with / or . is tested as it is,
+from a copy registered as the ${dirtree} overlay ahead of all others.  Exits 1
+if the port itself failed to build.
 
   -h, --help   show this help
   -O tree      add the overlay tree, ahead of the -o ones; repeatable
@@ -46,13 +49,22 @@ while getopts hO:op:rs:u: opt; do
 	esac
 done
 shift $((OPTIND - 1))
-overlays="${extra:+${extra} }${overlays}"
 
-if [ $# -eq 0 ]; then
-	port=$(make -VPKGORIGIN)
-else
-	port=$1
-fi
+fromDir=
+case ${1:-} in
+/*|.|./*|..|../*)
+	if [ ! -f "$1/Makefile" ]; then
+		echo "${0##*/}: $1 has no Makefile" >&2
+		exit 1
+	fi
+	fromDir=$(realpath "$1")
+	port=$(basename "$(dirname "${fromDir}")")/${fromDir##*/}
+	extra="${dirtree}${extra:+ ${extra}}"
+	;;
+'')	port=$(make -VPKGORIGIN) ;;
+*)	port=$1 ;;
+esac
+overlays="${extra:+${extra} }${overlays}"
 
 portvar=$(echo "${port%%@*}" | tr / _)
 portsdir=${treesdir}/${ptname}
@@ -66,6 +78,7 @@ for o in ${overlays}; do
 		break
 	fi
 done
+[ -z "${fromDir}" ] || portdir=${fromDir}
 
 # make test runs every phase from fetch, so the shell needs all of their deps.
 # Entries are pattern:origin[:target]; keep the origin, never a trailing target.
@@ -94,7 +107,28 @@ for f in "${conf}" "${makeconf}"; do
 		exit 1
 	fi
 done
-trap 'rm -f "${conf}" "${makeconf}"' EXIT HUP INT TERM
+if [ -n "${fromDir}" ] && poudriere ports -lnq | grep -qx "${dirtree}"; then
+	echo "${0##*/}: poudriere already has a ports tree named ${dirtree}" >&2
+	exit 1
+fi
+tmp=
+cleanup() {
+	rm -f "${conf}" "${makeconf}"
+	if [ -n "${tmp}" ]; then
+		poudriere ports -d -k -p "${dirtree}" </dev/null >/dev/null 2>&1 || :
+		rm -rf "${tmp}"
+		tmp=
+	fi
+}
+trap cleanup EXIT HUP INT TERM
+# poudriere needs category/port inside a registered tree, so the directory is
+# copied into one of its own.
+if [ -n "${fromDir}" ]; then
+	tmp=$(mktemp -d /tmp/porttest.XXXXXX)
+	mkdir -p "${tmp}/${port%/*}"
+	cp -R "${fromDir}" "${tmp}/${port}"
+	poudriere ports -c -p "${dirtree}" -m null -M "${tmp}"
+fi
 if [ "${asRoot}" = yes ]; then
 	echo "BUILD_AS_NON_ROOT=no" > "${conf}"
 else
