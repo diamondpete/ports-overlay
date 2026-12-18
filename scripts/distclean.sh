@@ -7,12 +7,29 @@ overlays="overlay ports"
 treesdir=/usr/local/poudriere/ports
 hide=.overlay-keep.
 
+usage() {
+	cat <<EOF
+usage: ${0##*/} [-hny] [-p tree]
+
+Run poudriere distclean -a on a ports tree, keeping the distfiles that the
+${overlays} overlays list.
+
+  -h, --help   show this help
+  -n           list the stale distfiles only
+  -p tree      use this ports tree instead of ${ptname}
+  -y           remove them without asking
+EOF
+}
+
+case " $* " in *" --help "*) usage; exit 0 ;; esac
+
 flags=
-while getopts np:y opt; do
+while getopts hnp:y opt; do
 	case ${opt} in
+	h)	usage; exit 0 ;;
 	n|y)	flags="${flags} -${opt}" ;;
 	p)	ptname=${OPTARG} ;;
-	*)	echo "usage: ${0##*/} [-ny] [-p tree]" >&2; exit 1 ;;
+	*)	usage >&2; exit 1 ;;
 	esac
 done
 

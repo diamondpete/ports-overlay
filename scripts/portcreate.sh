@@ -8,28 +8,43 @@ set -eu
 maintainer=ports@FreeBSD.org
 
 usage() {
-	echo "usage: ${0##*/} [-fnt] [-m maintainer] [-p project] [-v version] category/py-name" >&2
-	exit 1
+	cat <<EOF
+usage: ${0##*/} [-fhnt] [-m maintainer] [-p project] [-v version] category/py-name
+
+Create a Python port from a PyPI project's latest release in ${worktree},
+commit it and write a patch into the current directory.
+
+  -f             discard unfinished edits in ${worktree} first
+  -h, --help     show this help
+  -m maintainer  set MAINTAINER instead of ${maintainer}
+  -n             show the result, then undo it
+  -p project     look up this PyPI project instead of the origin minus py-
+  -t             run poudriere testport, and commit only if it passes
+  -v version     use this version instead of the latest one
+EOF
 }
+
+case " $* " in *" --help "*) usage; exit 0 ;; esac
 
 discard=no
 dryRun=no
 runTest=no
 new=
 project=
-while getopts fm:np:tv: opt; do
+while getopts fhm:np:tv: opt; do
 	case ${opt} in
 	f)	discard=yes ;;
+	h)	usage; exit 0 ;;
 	m)	maintainer=${OPTARG} ;;
 	n)	dryRun=yes ;;
 	p)	project=${OPTARG} ;;
 	t)	runTest=yes ;;
 	v)	new=${OPTARG} ;;
-	*)	usage ;;
+	*)	usage >&2; exit 1 ;;
 	esac
 done
 shift $((OPTIND - 1))
-[ $# -eq 1 ] || usage
+[ $# -eq 1 ] || { usage >&2; exit 1; }
 
 port=${1%/}
 category=${port%%/*}

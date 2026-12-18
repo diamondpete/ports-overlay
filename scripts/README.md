@@ -236,6 +236,7 @@ so you can rerun the failing step by hand.
 | Option | Effect |
 | --- | --- |
 | *(none)* | `HEAD` tree, no overlay |
+| `-h`, `--help` | shows the options |
 | `-o` | adds the `overlay` and `ports` overlays (`-O overlay -O ports`) |
 | `-p tree` | uses the `tree` ports tree, e.g. `-p 2026Q4` |
 | `-r` | stays root, see below |
@@ -331,6 +332,7 @@ With no argument it takes the origin of the port you are standing in.
 | --- | --- |
 | *(none)* | update, commit and write the patch, without building |
 | `-f` | discards unfinished edits to any port in its checkout, for good |
+| `-h`, `--help` | shows the options |
 | `-n` | shows the result, then undoes it |
 | `-t` | runs `poudriere testport` first and commits only if it passes |
 | `-v version` | uses this version instead of the latest one |
@@ -389,6 +391,7 @@ writes a `git format-patch -k` against `origin/HEAD` into the current directory:
 | --- | --- |
 | *(none)* | create, commit and write the patch, without building |
 | `-f` | discards unfinished edits to any port in its checkout, for good |
+| `-h`, `--help` | shows the options |
 | `-m maintainer` | sets `MAINTAINER`, instead of the `maintainer=` default at the top of the script (`ports@FreeBSD.org`) |
 | `-n` | shows the result, then undoes it |
 | `-p project` | looks up this PyPI project, when it is not the origin minus `py-` |
@@ -445,7 +448,7 @@ distclean -y    # remove without asking
 ```
 
 `-n` and `-y` go straight to poudriere; `-p tree` picks another tree, e.g.
-`-p 2026Q4`. Expect about 12 minutes, most of it poudriere reading the tree.
+`-p 2026Q4`; `-h` or `--help` shows the options. Expect about 12 minutes, most of it poudriere reading the tree.
 
 `poudriere distclean -p overlay` cannot read an overlay, which has no `Mk/`,
 and without the overlays it would delete the distfiles of every overlay port
