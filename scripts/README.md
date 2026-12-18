@@ -361,7 +361,8 @@ A run does the following:
 1. Finds the newest stable version, within the port's `PORTSCOUT` limits. On
    GitHub it uses releases, or tags if the project has no releases.
 2. Sets the version, drops `PORTREVISION` and runs `make makesum`. A Cargo port
-   also gets `make cargo-crates-merge`.
+   also gets `make cargo-crates-merge`. Dependencies written `>0` become
+   `>=0`.
 3. Compares what the old and new sources say they require. It removes packages
    that are no longer required from `RUN_DEPENDS`, adds a new unconditional run
    or build requirement to `RUN_DEPENDS` or `BUILD_DEPENDS` when the tree has

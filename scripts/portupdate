@@ -537,4 +537,7 @@ else
 	fi
 fi
 
+sed 's/\([^<>=]\)>0:/\1>=0:/g' "${portdir}/Makefile" > "${tmp}/Makefile"
+cp "${tmp}/Makefile" "${portdir}/Makefile"
+
 conclude "${port}: update to ${new}"
