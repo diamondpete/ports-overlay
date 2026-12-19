@@ -53,15 +53,14 @@ USE_PYTHON=	autoplist concurrent pep517
 #   sync:  3873 passed, 89 skipped, 6 xfailed, 85 warnings
 #   async: 3979 passed, 89 skipped, 6 xfailed, 85 warnings
 # Firefox (via ports) Test Results
-#   sync:  3688 passed, 278 skipped, 4 xfailed, 67 warnings
-#   async: 3790 passed, 282 skipped, 4 xfailed, 67 warnings
+#   sync:  3695 passed, 278 skipped, 4 xfailed, 73 warnings
+#   async: 3797 passed, 282 skipped, 4 xfailed, 67 warnings
 #
 # Skipped Tests
-# padding_and_border: 12 pixels differ from upstream's golden image
+# padding_and_border (CHROMIUM): 12 pixels differ from upstream's golden image
 # headed (FIREFOX off): the Linux Firefox crashes on Xvfb
 # should_play_video_smoke (FIREFOX off): the Linux Firefox hangs playing MP4/Ogg
 # window_orientation: www/chromium misses OrientationEvent set after launch
-PYTEST_IGNORED_TESTS=	should_take_into_account_padding_and_border
 
 TEST_ARGS=	--disable-plugin-autoload \
 		-p asyncio \
@@ -87,7 +86,8 @@ XARCH:=		${ARCH:S/amd64/x64/:S/aarch64/arm64/}
 
 _FIREFOX_SKIPPED_TESTS=		${_PYTEST_ALL_IGNORED_TESTS} \
 				${FIREFOX_IGNORED_TESTS}
-CHROMIUM_IGNORED_TESTS=		window_orientation
+CHROMIUM_IGNORED_TESTS=		should_take_into_account_padding_and_border \
+				window_orientation
 _CHROMIUM_SKIPPED_TESTS=	${_PYTEST_ALL_IGNORED_TESTS} \
 				${CHROMIUM_IGNORED_TESTS}
 
