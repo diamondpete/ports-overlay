@@ -20,11 +20,12 @@ BUILD_DEPENDS=	nspr>=4.32:devel/nspr \
 		png>=1.6.45:graphics/png \
 		dav1d>=1.0.0:multimedia/dav1d \
 		libvpx>=1.15.0:multimedia/libvpx \
-		${PYTHON_PKGNAMEPREFIX}sqlite3>0:databases/py-sqlite3@${PY_FLAVOR} \
-		v4l_compat>0:multimedia/v4l_compat \
+		${PYTHON_PKGNAMEPREFIX}sqlite3>=0:databases/py-sqlite3@${PY_FLAVOR} \
+		v4l_compat>=0:multimedia/v4l_compat \
 		nasm:devel/nasm \
 		yasm:devel/yasm \
 		zip:archivers/zip
+RUN_DEPENDS=	noto-basic>=0:x11-fonts/noto-basic
 
 USE_GECKO=	gecko
 USE_MOZILLA=	-sqlite
@@ -53,7 +54,7 @@ MOZ_OPTIONS=	--enable-application=browser \
 .if ${ARCH} != powerpc64
 BUILD_DEPENDS+=	${LOCALBASE}/share/wasi-sysroot/lib/wasm32-wasip1/libc++abi.a:devel/wasi-libcxx${LLVM_VERSION} \
 		${LOCALBASE}/share/wasi-sysroot/lib/wasm32-wasip1/libc.a:devel/wasi-libc@${LLVM_VERSION} \
-		wasi-compiler-rt${LLVM_VERSION}>0:devel/wasi-compiler-rt${LLVM_VERSION}
+		wasi-compiler-rt${LLVM_VERSION}>=0:devel/wasi-compiler-rt${LLVM_VERSION}
 MOZ_OPTIONS+=	--with-wasi-sysroot=${LOCALBASE}/share/wasi-sysroot
 .endif
 
