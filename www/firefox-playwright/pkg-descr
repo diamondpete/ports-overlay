@@ -1,11 +1,4 @@
-Mozilla Firefox is a free and open source web browser descended from the
-Mozilla Application Suite. It is small, fast and easy to use, and offers
-many advanced features:
-
- o Popup Blocking
- o Tabbed Browsing
- o Live Bookmarks (ie. RSS)
- o Extensions
- o Themes
- o FastFind
- o Improved Security
+Firefox built with the Juggler remote protocol patches from Microsoft
+Playwright, so Playwright can drive it natively. It is pinned to the
+Firefox release the matching Playwright version targets and installs
+beside www/firefox as firefox-playwright.
