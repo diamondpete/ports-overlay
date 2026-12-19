@@ -44,6 +44,7 @@ TEST_DEPENDS=	${PYTHON_PKGNAMEPREFIX}asyncio-atexit>=0:devel/py-asyncio-atexit@$
 		${PYTHON_PKGNAMEPREFIX}service-identity>=0:security/py-service-identity@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}twisted>=26.4.0:devel/py-twisted@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}zope.interface>=0:devel/py-zope.interface@${PY_FLAVOR} \
+		dejavu>=0:x11-fonts/dejavu \
 		pulseaudio>=0:audio/pulseaudio
 
 USES=		cpe display:test pytest python:3.10+
