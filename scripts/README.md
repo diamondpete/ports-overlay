@@ -259,7 +259,7 @@ the jail gets the dependencies of that option set. To test only
 `www/py-playwright`'s Chromium, without its Firefox runs:
 
 ```sh
-./scripts/porttest -o -u LINUX www/py-playwright
+./scripts/porttest -o -u FIREFOX www/py-playwright
 ```
 
 Dependencies are read from the first overlay with a copy of the port when
