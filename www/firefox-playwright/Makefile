@@ -1,9 +1,10 @@
 PORTNAME=	firefox-playwright
-DISTVERSION=	162.0.1
+DISTVERSION=	162.0.2
 CATEGORIES=	www
-MASTER_SITES=	MOZILLA/firefox/releases/${DISTVERSION}/source
+MASTER_SITES=	MOZILLA/firefox/releases/${DISTVERSION}${DISTVERSIONSUFFIX}/source \
+		MOZILLA/firefox/candidates/${DISTVERSION}${DISTVERSIONSUFFIX}-candidates/build1/source
 DISTNAME=	firefox-${DISTVERSION}
-DISTFILES=	${DISTNAME}.source.tar.xz
+DISTFILES=	${DISTNAME}.source${EXTRACT_SUFX}
 EXTRACT_ONLY=	${DISTNAME}.source.tar.xz
 
 MAINTAINER=	lazeraman@gmail.com
@@ -39,6 +40,7 @@ PLAYWRIGHT_VERSION=	1.66.0
 USE_GITHUB=	nodefault
 GH_TUPLE=	microsoft:playwright:v${PLAYWRIGHT_VERSION}:playwright
 
+# helpful when testing beta
 WRKSRC=		${WRKDIR}/firefox-${DISTVERSION}
 
 EXTRA_PATCHES=	${WRKDIR}/bootstrap.diff:-p1
