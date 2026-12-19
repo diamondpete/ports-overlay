@@ -26,7 +26,7 @@ BUILD_DEPENDS=	nspr>=4.32:devel/nspr \
 		nasm:devel/nasm \
 		yasm:devel/yasm \
 		zip:archivers/zip
-RUN_DEPENDS=	noto-basic>=0:x11-fonts/noto-basic
+RUN_DEPENDS=	dejavu>=0:x11-fonts/dejavu
 
 USE_GECKO=	gecko
 USE_MOZILLA=	-sqlite
