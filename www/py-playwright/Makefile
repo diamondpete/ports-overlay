@@ -57,13 +57,11 @@ USE_PYTHON=	autoplist concurrent pep517
 #   async: 3790 passed, 282 skipped, 4 xfailed, 67 warnings
 #
 # Skipped Tests
-# test_signals: imports the installed playwright, not the staged one
 # padding_and_border: 12 pixels differ from upstream's golden image
 # headed (FIREFOX off): the Linux Firefox crashes on Xvfb
 # should_play_video_smoke (FIREFOX off): the Linux Firefox hangs playing MP4/Ogg
 # window_orientation: www/chromium misses OrientationEvent set after launch
-PYTEST_IGNORED_TESTS=	test_signals \
-			should_take_into_account_padding_and_border
+PYTEST_IGNORED_TESTS=	should_take_into_account_padding_and_border
 
 TEST_ARGS=	--disable-plugin-autoload \
 		-p asyncio \
