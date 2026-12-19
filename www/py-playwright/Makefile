@@ -15,35 +15,36 @@ LICENSE_FILE=	${WRKSRC}/LICENSE
 BUILD_DEPENDS=	${PY_SETUPTOOLS} \
 		${PYTHON_PKGNAMEPREFIX}setuptools-scm>=0:devel/py-setuptools-scm@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}wheel>=0.45.1:devel/py-wheel@${PY_FLAVOR}
-LINUX_DEPENDS=	linux-${LINUX_BASE}-alsa-lib>0:audio/linux-${LINUX_BASE}-alsa-lib \
-		linux-${LINUX_BASE}-at-spi2-atk>0:accessibility/linux-${LINUX_BASE}-at-spi2-atk \
-		linux-${LINUX_BASE}-atk>0:accessibility/linux-${LINUX_BASE}-atk \
-		linux-${LINUX_BASE}-cairo>0:graphics/linux-${LINUX_BASE}-cairo \
-		linux-${LINUX_BASE}-cups-libs>0:print/linux-${LINUX_BASE}-cups-libs \
-		linux-${LINUX_BASE}-dbus-libs>0:devel/linux-${LINUX_BASE}-dbus-libs \
-		linux-${LINUX_BASE}-dri>0:graphics/linux-${LINUX_BASE}-dri \
-		linux-${LINUX_BASE}-gstreamer1>0:multimedia/linux-${LINUX_BASE}-gstreamer1 \
-		linux-${LINUX_BASE}-libxkbcommon>0:x11/linux-${LINUX_BASE}-libxkbcommon \
-		linux-${LINUX_BASE}-nspr>0:devel/linux-${LINUX_BASE}-nspr \
-		linux-${LINUX_BASE}-nss>0:security/linux-${LINUX_BASE}-nss \
-		linux-${LINUX_BASE}-pango>0:x11-toolkits/linux-${LINUX_BASE}-pango
+LINUX_DEPENDS=	linux-${LINUX_BASE}-alsa-lib>=0:audio/linux-${LINUX_BASE}-alsa-lib \
+		linux-${LINUX_BASE}-at-spi2-atk>=0:accessibility/linux-${LINUX_BASE}-at-spi2-atk \
+		linux-${LINUX_BASE}-atk>=0:accessibility/linux-${LINUX_BASE}-atk \
+		linux-${LINUX_BASE}-cairo>=0:graphics/linux-${LINUX_BASE}-cairo \
+		linux-${LINUX_BASE}-cups-libs>=0:print/linux-${LINUX_BASE}-cups-libs \
+		linux-${LINUX_BASE}-dbus-libs>=0:devel/linux-${LINUX_BASE}-dbus-libs \
+		linux-${LINUX_BASE}-dri>=0:graphics/linux-${LINUX_BASE}-dri \
+		linux-${LINUX_BASE}-gstreamer1>=0:multimedia/linux-${LINUX_BASE}-gstreamer1 \
+		linux-${LINUX_BASE}-libxkbcommon>=0:x11/linux-${LINUX_BASE}-libxkbcommon \
+		linux-${LINUX_BASE}-nspr>=0:devel/linux-${LINUX_BASE}-nspr \
+		linux-${LINUX_BASE}-nss>=0:security/linux-${LINUX_BASE}-nss \
+		linux-${LINUX_BASE}-pango>=0:x11-toolkits/linux-${LINUX_BASE}-pango
 RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}greenlet>=3.1.1:devel/py-greenlet@${PY_FLAVOR} \
-		node24>0:www/node24
-TEST_DEPENDS=	${PYTHON_PKGNAMEPREFIX}asyncio-atexit>0:devel/py-asyncio-atexit@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}autobahn>0:www/py-autobahn@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}cryptography>0:security/py-cryptography@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}pillow>0:graphics/py-pillow@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}pixelmatch>0:graphics/py-pixelmatch@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}pyee>0:devel/py-pyee@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}pyopenssl>0:security/py-pyopenssl@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}pytest-asyncio>0:devel/py-pytest-asyncio@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}pytest-rerunfailures>0:devel/py-pytest-rerunfailures@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}pytest-timeout>0:devel/py-pytest-timeout@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}pytest-xdist>0:devel/py-pytest-xdist@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}service-identity>0:security/py-service-identity@${PY_FLAVOR} \
+		node24>=0:www/node24
+TEST_DEPENDS=	${PYTHON_PKGNAMEPREFIX}asyncio-atexit>=0:devel/py-asyncio-atexit@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}autobahn>=0:www/py-autobahn@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}cryptography>=0:security/py-cryptography@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}objgraph>=0:devel/py-objgraph@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pillow>=0:graphics/py-pillow@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pixelmatch>=0:graphics/py-pixelmatch@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pyee>=0:devel/py-pyee@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pyopenssl>=0:security/py-pyopenssl@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pytest-asyncio>=0:devel/py-pytest-asyncio@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pytest-rerunfailures>=0:devel/py-pytest-rerunfailures@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pytest-timeout>=0:devel/py-pytest-timeout@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}pytest-xdist>=0:devel/py-pytest-xdist@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}service-identity>=0:security/py-service-identity@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}twisted>=26.4.0:devel/py-twisted@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}zope.interface>0:devel/py-zope.interface@${PY_FLAVOR} \
-		pulseaudio>0:audio/pulseaudio
+		${PYTHON_PKGNAMEPREFIX}zope.interface>=0:devel/py-zope.interface@${PY_FLAVOR} \
+		pulseaudio>=0:audio/pulseaudio
 
 USES=		cpe display:test pytest python:3.10+
 CPE_VENDOR=	microsoft
@@ -98,10 +99,10 @@ FFMPEG_DESC=		Use multimedia/ffmpeg for video recording
 FIREFOX_DESC=		Use www/firefox-playwright for Firefox
 LINUX_DESC=		Install Linux libraries for downloaded browsers
 
-CHROMIUM_RUN_DEPENDS=	chromium>0:www/chromium
+CHROMIUM_RUN_DEPENDS=	chromium>=0:www/chromium
 CHROMIUM_VARS=		_TEST_BROWSERS+=chromium
-FFMPEG_RUN_DEPENDS=	ffmpeg>0:multimedia/ffmpeg
-FIREFOX_RUN_DEPENDS=	firefox-playwright>0:www/firefox-playwright
+FFMPEG_RUN_DEPENDS=	ffmpeg>=0:multimedia/ffmpeg
+FIREFOX_RUN_DEPENDS=	firefox-playwright>=0:www/firefox-playwright
 FIREFOX_VARS=		_TEST_BROWSERS+=firefox
 FIREFOX_VARS_OFF=	FIREFOX_IGNORED_TESTS+=test_headful \
 			FIREFOX_IGNORED_TESTS+=should_ignore_page_pause_when_headed \
@@ -181,7 +182,7 @@ do-test:
 			select="--browser chromium --browser-channel chromium"; \
 			filter='${_CHROMIUM_SKIPPED_TESTS:C/^(.)/and not \1/:tW:C/^and //}' ;; \
 		esac; \
-		for api in sync async; do \
+		for api in common test_reference_count_async.py sync async; do \
 			tmp=$$(${MKTEMP} -d /tmp/pw-$${api}.XXXXXX); \
 			pulse="${SETENVI} HOME=$${tmp} XDG_RUNTIME_DIR=$${tmp} ${LOCALBASE}/bin/pulseaudio"; \
 			$${pulse} --daemonize=yes -n --exit-idle-time=-1 \
