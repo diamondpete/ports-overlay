@@ -175,7 +175,6 @@
 %%DATADIR%%/Definitions/datascene-api.yml
 %%DATADIR%%/Definitions/daxiangjiao-api.yml
 %%DATADIR%%/Definitions/daxiangjiao.yml
-%%DATADIR%%/Definitions/deep-water-api.yml
 %%DATADIR%%/Definitions/deildu.yml
 %%DATADIR%%/Definitions/depthstudio-api.yml
 %%DATADIR%%/Definitions/depthstudio.yml
@@ -572,7 +571,6 @@
 %%DATADIR%%/Definitions/torrentleech.yml
 %%DATADIR%%/Definitions/torrentlt.yml
 %%DATADIR%%/Definitions/torrentmasters.yml
-%%DATADIR%%/Definitions/torrentproject2.yml
 %%DATADIR%%/Definitions/torrentsome.yml
 %%DATADIR%%/Definitions/torrenttip.yml
 %%DATADIR%%/Definitions/torrenttrader.yml
