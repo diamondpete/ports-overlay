@@ -34,6 +34,9 @@ lib/calibre/calibre/ai/grok/config.py
 lib/calibre/calibre/ai/lm_studio/__init__.py
 lib/calibre/calibre/ai/lm_studio/backend.py
 lib/calibre/calibre/ai/lm_studio/config.py
+lib/calibre/calibre/ai/nvidia/__init__.py
+lib/calibre/calibre/ai/nvidia/backend.py
+lib/calibre/calibre/ai/nvidia/config.py
 lib/calibre/calibre/ai/ollama/__init__.py
 lib/calibre/calibre/ai/ollama/backend.py
 lib/calibre/calibre/ai/ollama/config.py
@@ -255,8 +258,10 @@ lib/calibre/calibre/ebooks/azw4/__init__.py
 lib/calibre/calibre/ebooks/azw4/reader.py
 lib/calibre/calibre/ebooks/chardet.py
 lib/calibre/calibre/ebooks/chm/__init__.py
+lib/calibre/calibre/ebooks/chm/container.py
 lib/calibre/calibre/ebooks/chm/metadata.py
 lib/calibre/calibre/ebooks/chm/reader.py
+lib/calibre/calibre/ebooks/chm/tests.py
 lib/calibre/calibre/ebooks/comic/__init__.py
 lib/calibre/calibre/ebooks/comic/input.py
 lib/calibre/calibre/ebooks/compression/__init__.py
@@ -313,11 +318,14 @@ lib/calibre/calibre/ebooks/conversion/preprocess.py
 lib/calibre/calibre/ebooks/conversion/search_replace.py
 lib/calibre/calibre/ebooks/conversion/utils.py
 lib/calibre/calibre/ebooks/covers.py
+lib/calibre/calibre/ebooks/covers_test.py
 lib/calibre/calibre/ebooks/css_selectors_test.py
 lib/calibre/calibre/ebooks/css_transform_rules.py
 lib/calibre/calibre/ebooks/djvu/__init__.py
 lib/calibre/calibre/ebooks/djvu/djvu.py
-lib/calibre/calibre/ebooks/djvu/djvubzzdec.py
+lib/calibre/calibre/ebooks/djvu/djvu_test.py
+lib/calibre/calibre/ebooks/djvu/render.py
+lib/calibre/calibre/ebooks/djvu/render_test.py
 lib/calibre/calibre/ebooks/docx/__init__.py
 lib/calibre/calibre/ebooks/docx/block_styles.py
 lib/calibre/calibre/ebooks/docx/char_styles.py
@@ -354,7 +362,6 @@ lib/calibre/calibre/ebooks/epub/__init__.py
 lib/calibre/calibre/ebooks/epub/cfi/__init__.py
 lib/calibre/calibre/ebooks/epub/cfi/parse.py
 lib/calibre/calibre/ebooks/epub/cfi/tests.py
-lib/calibre/calibre/ebooks/epub/pages.py
 lib/calibre/calibre/ebooks/epub/periodical.py
 lib/calibre/calibre/ebooks/fb2/__init__.py
 lib/calibre/calibre/ebooks/fb2/fb2ml.py
@@ -404,6 +411,7 @@ lib/calibre/calibre/ebooks/metadata/book/json_codec.py
 lib/calibre/calibre/ebooks/metadata/book/render.py
 lib/calibre/calibre/ebooks/metadata/book/serialize.py
 lib/calibre/calibre/ebooks/metadata/cli.py
+lib/calibre/calibre/ebooks/metadata/djvu.py
 lib/calibre/calibre/ebooks/metadata/docx.py
 lib/calibre/calibre/ebooks/metadata/epub.py
 lib/calibre/calibre/ebooks/metadata/ereader.py
@@ -412,7 +420,6 @@ lib/calibre/calibre/ebooks/metadata/fb2.py
 lib/calibre/calibre/ebooks/metadata/haodoo.py
 lib/calibre/calibre/ebooks/metadata/html.py
 lib/calibre/calibre/ebooks/metadata/imp.py
-lib/calibre/calibre/ebooks/metadata/kdl.py
 lib/calibre/calibre/ebooks/metadata/kfx.py
 lib/calibre/calibre/ebooks/metadata/lit.py
 lib/calibre/calibre/ebooks/metadata/lrx.py
@@ -437,6 +444,7 @@ lib/calibre/calibre/ebooks/metadata/sources/__init__.py
 lib/calibre/calibre/ebooks/metadata/sources/amazon.py
 lib/calibre/calibre/ebooks/metadata/sources/base.py
 lib/calibre/calibre/ebooks/metadata/sources/cli.py
+lib/calibre/calibre/ebooks/metadata/sources/cli_test.py
 lib/calibre/calibre/ebooks/metadata/sources/covers.py
 lib/calibre/calibre/ebooks/metadata/sources/edelweiss.py
 lib/calibre/calibre/ebooks/metadata/sources/google.py
@@ -616,10 +624,6 @@ lib/calibre/calibre/ebooks/pdf/reflow.py
 lib/calibre/calibre/ebooks/pdf/reflow_test.py
 lib/calibre/calibre/ebooks/pdf/render/__init__.py
 lib/calibre/calibre/ebooks/pdf/render/common.py
-lib/calibre/calibre/ebooks/pdf/render/fonts.py
-lib/calibre/calibre/ebooks/pdf/render/gradients.py
-lib/calibre/calibre/ebooks/pdf/render/graphics.py
-lib/calibre/calibre/ebooks/pdf/render/links.py
 lib/calibre/calibre/ebooks/pdf/render/serialize.py
 lib/calibre/calibre/ebooks/pml/__init__.py
 lib/calibre/calibre/ebooks/pml/pmlconverter.py
@@ -681,7 +685,6 @@ lib/calibre/calibre/ebooks/rtf2xml/pict.py
 lib/calibre/calibre/ebooks/rtf2xml/preamble_div.py
 lib/calibre/calibre/ebooks/rtf2xml/preamble_rest.py
 lib/calibre/calibre/ebooks/rtf2xml/process_tokens.py
-lib/calibre/calibre/ebooks/rtf2xml/replace_illegals.py
 lib/calibre/calibre/ebooks/rtf2xml/sections.py
 lib/calibre/calibre/ebooks/rtf2xml/styles.py
 lib/calibre/calibre/ebooks/rtf2xml/table.py
@@ -879,6 +882,7 @@ lib/calibre/calibre/gui2/dialogs/add_empty_book.py
 lib/calibre/calibre/gui2/dialogs/add_from_isbn.py
 lib/calibre/calibre/gui2/dialogs/authors_edit.py
 lib/calibre/calibre/gui2/dialogs/book_info.py
+lib/calibre/calibre/gui2/dialogs/bulk_search_replace.py
 lib/calibre/calibre/gui2/dialogs/catalog.py
 lib/calibre/calibre/gui2/dialogs/catalog_ui.py
 lib/calibre/calibre/gui2/dialogs/check_library.py
@@ -922,7 +926,6 @@ lib/calibre/calibre/gui2/dialogs/metadata_bulk_ui.py
 lib/calibre/calibre/gui2/dialogs/multisort.py
 lib/calibre/calibre/gui2/dialogs/opml.py
 lib/calibre/calibre/gui2/dialogs/palette.py
-lib/calibre/calibre/gui2/dialogs/password.py
 lib/calibre/calibre/gui2/dialogs/password_ui.py
 lib/calibre/calibre/gui2/dialogs/plugin_updater.py
 lib/calibre/calibre/gui2/dialogs/progress.py
@@ -932,6 +935,8 @@ lib/calibre/calibre/gui2/dialogs/restore_library.py
 lib/calibre/calibre/gui2/dialogs/saved_search_editor.py
 lib/calibre/calibre/gui2/dialogs/scheduler.py
 lib/calibre/calibre/gui2/dialogs/search.py
+lib/calibre/calibre/gui2/dialogs/search_replace.py
+lib/calibre/calibre/gui2/dialogs/search_replace_ui.py
 lib/calibre/calibre/gui2/dialogs/select_formats.py
 lib/calibre/calibre/gui2/dialogs/show_category_note.py
 lib/calibre/calibre/gui2/dialogs/smartdevice.py
@@ -978,6 +983,7 @@ lib/calibre/calibre/gui2/layout_menu.py
 lib/calibre/calibre/gui2/library/__init__.py
 lib/calibre/calibre/gui2/library/alternate_views.py
 lib/calibre/calibre/gui2/library/annotations.py
+lib/calibre/calibre/gui2/library/book_look.py
 lib/calibre/calibre/gui2/library/bookshelf_view.py
 lib/calibre/calibre/gui2/library/caches.py
 lib/calibre/calibre/gui2/library/delegates.py
@@ -1128,7 +1134,6 @@ lib/calibre/calibre/gui2/store/stores/amazon_es_plugin.py
 lib/calibre/calibre/gui2/store/stores/amazon_fr_plugin.py
 lib/calibre/calibre/gui2/store/stores/amazon_in_plugin.py
 lib/calibre/calibre/gui2/store/stores/amazon_it_plugin.py
-lib/calibre/calibre/gui2/store/stores/amazon_mx_plugin.py
 lib/calibre/calibre/gui2/store/stores/amazon_plugin.py
 lib/calibre/calibre/gui2/store/stores/amazon_uk_plugin.py
 lib/calibre/calibre/gui2/store/stores/archive_org_plugin.py
@@ -1148,6 +1153,7 @@ lib/calibre/calibre/gui2/store/stores/ebooksgratuits_plugin.py
 lib/calibre/calibre/gui2/store/stores/ebookshoppe_uk_plugin.py
 lib/calibre/calibre/gui2/store/stores/empik_plugin.py
 lib/calibre/calibre/gui2/store/stores/feedbooks_plugin.py
+lib/calibre/calibre/gui2/store/stores/fireside_folio_plugin.py
 lib/calibre/calibre/gui2/store/stores/google_books_plugin.py
 lib/calibre/calibre/gui2/store/stores/gutenberg_plugin.py
 lib/calibre/calibre/gui2/store/stores/kobo_plugin.py
@@ -1185,6 +1191,7 @@ lib/calibre/calibre/gui2/tag_browser/model.py
 lib/calibre/calibre/gui2/tag_browser/ui.py
 lib/calibre/calibre/gui2/tag_browser/view.py
 lib/calibre/calibre/gui2/tag_mapper.py
+lib/calibre/calibre/gui2/text_find_bar.py
 lib/calibre/calibre/gui2/threaded_jobs.py
 lib/calibre/calibre/gui2/throbber.py
 lib/calibre/calibre/gui2/toc/__init__.py
@@ -1217,6 +1224,7 @@ lib/calibre/calibre/gui2/tweak_book/diff/__init__.py
 lib/calibre/calibre/gui2/tweak_book/diff/highlight.py
 lib/calibre/calibre/gui2/tweak_book/diff/main.py
 lib/calibre/calibre/gui2/tweak_book/diff/view.py
+lib/calibre/calibre/gui2/tweak_book/diff/whitespace.py
 lib/calibre/calibre/gui2/tweak_book/download.py
 lib/calibre/calibre/gui2/tweak_book/editor/__init__.py
 lib/calibre/calibre/gui2/tweak_book/editor/canvas.py
@@ -1321,7 +1329,6 @@ lib/calibre/calibre/library/database2.py
 lib/calibre/calibre/library/field_metadata.py
 lib/calibre/calibre/library/page_count.py
 lib/calibre/calibre/library/prefs.py
-lib/calibre/calibre/library/restore.py
 lib/calibre/calibre/library/save_to_disk.py
 lib/calibre/calibre/library/schema_upgrades.py
 lib/calibre/calibre/library/sqlite.py
@@ -1333,6 +1340,7 @@ lib/calibre/calibre/plugins/avif.so
 lib/calibre/calibre/plugins/bzzdec.so
 lib/calibre/calibre/plugins/cPalmdoc.so
 lib/calibre/calibre/plugins/certgen.so
+lib/calibre/calibre/plugins/djvudec.so
 lib/calibre/calibre/plugins/fast_css_transform.so
 lib/calibre/calibre/plugins/fast_html_entities.so
 lib/calibre/calibre/plugins/ffmpeg.so
@@ -1429,6 +1437,7 @@ lib/calibre/calibre/srv/tests/opds.py
 lib/calibre/calibre/srv/tests/opds_fts.py
 lib/calibre/calibre/srv/tests/routes.py
 lib/calibre/calibre/srv/tests/web_sockets.py
+lib/calibre/calibre/srv/thumbnail_cache.py
 lib/calibre/calibre/srv/users.py
 lib/calibre/calibre/srv/users_api.py
 lib/calibre/calibre/srv/utils.py
@@ -1480,10 +1489,10 @@ lib/calibre/calibre/utils/fonts/sfnt/metrics.py
 lib/calibre/calibre/utils/fonts/sfnt/subset.py
 lib/calibre/calibre/utils/fonts/subset.py
 lib/calibre/calibre/utils/fonts/utils.py
-lib/calibre/calibre/utils/fonts/win_fonts.py
 lib/calibre/calibre/utils/forked_map.py
 lib/calibre/calibre/utils/formatter.py
 lib/calibre/calibre/utils/formatter_functions.py
+lib/calibre/calibre/utils/formatter_functions_test.py
 lib/calibre/calibre/utils/grammar/__init__.py
 lib/calibre/calibre/utils/grammar/backend.py
 lib/calibre/calibre/utils/grammar/cache.py
@@ -1568,7 +1577,6 @@ lib/calibre/calibre/utils/stop_gc.py
 lib/calibre/calibre/utils/tdir_in_cache.py
 lib/calibre/calibre/utils/terminal.py
 lib/calibre/calibre/utils/test_lock.py
-lib/calibre/calibre/utils/text2int.py
 lib/calibre/calibre/utils/threadpool.py
 lib/calibre/calibre/utils/titlecase.py
 lib/calibre/calibre/utils/translator/__init__.py
@@ -1613,8 +1621,10 @@ lib/calibre/calibre/web/feeds/recipes/__init__.py
 lib/calibre/calibre/web/feeds/recipes/collection.py
 lib/calibre/calibre/web/feeds/recipes/model.py
 lib/calibre/calibre/web/feeds/templates.py
+lib/calibre/calibre/web/feeds/test_news.py
 lib/calibre/calibre/web/fetch/__init__.py
 lib/calibre/calibre/web/fetch/simple.py
+lib/calibre/calibre/web/fetch/test_simple.py
 lib/calibre/calibre/web/fetch/utils.py
 lib/calibre/calibre/web/site_parsers/__init__.py
 lib/calibre/calibre/web/site_parsers/natgeo.py
