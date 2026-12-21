@@ -60,6 +60,11 @@ USE_PYTHON=	autoplist concurrent pep517
 #   reference count: 2 passed
 #   sync:  3698 passed, 275 skipped, 4 xfailed
 #   async: 3800 passed, 279 skipped, 4 xfailed
+# Firefox (via Linux) Test Results
+#   common: 4 passed
+#   reference count: 2 passed
+#   sync:  3680 passed, 274 skipped, 4 xfailed
+#   async: 3782 passed, 278 skipped, 4 xfailed
 #
 # Skipped Tests
 # padding_and_border: www/chromium's Noto Serif overflows the border, upstream's image uses DejaVu
