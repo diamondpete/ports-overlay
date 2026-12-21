@@ -111,7 +111,8 @@ FIREFOX_VARS=		_TEST_BROWSERS+=firefox
 FIREFOX_VARS_OFF=	FIREFOX_IGNORED_TESTS+=should_ignore_page_pause_when_headed \
 			FIREFOX_IGNORED_TESTS+=should_play_video_smoke \
 			FIREFOX_IGNORED_TESTS+=test_headful
-LINUX_RUN_DEPENDS=	${LINUX_DEPENDS}
+LINUX_RUN_DEPENDS=	dejavu>=0:x11-fonts/dejavu \
+			${LINUX_DEPENDS}
 LINUX_USES=		linux:rl9
 LINUX_VARS=		_TEST_BROWSERS+=firefox
 
