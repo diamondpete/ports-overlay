@@ -75,8 +75,6 @@
 %%DATADIR%%/Definitions/aidoruonline.yml
 %%DATADIR%%/Definitions/aither-api.yml
 %%DATADIR%%/Definitions/alabala-api.yml
-%%DATADIR%%/Definitions/alingpt-api.yml
-%%DATADIR%%/Definitions/alingpt.yml
 %%DATADIR%%/Definitions/amigosshare.yml
 %%DATADIR%%/Definitions/angel-of-liberty.yml
 %%DATADIR%%/Definitions/anibt.yml
@@ -96,7 +94,6 @@
 %%DATADIR%%/Definitions/arabtorrents.yml
 %%DATADIR%%/Definitions/asiancinema.yml
 %%DATADIR%%/Definitions/asiandvdclub.yml
-%%DATADIR%%/Definitions/astratorrent.yml
 %%DATADIR%%/Definitions/audiences.yml
 %%DATADIR%%/Definitions/audionews.yml
 %%DATADIR%%/Definitions/aussierules.yml
@@ -127,6 +124,7 @@
 %%DATADIR%%/Definitions/bluraytracker.yml
 %%DATADIR%%/Definitions/blutopia-api.yml
 %%DATADIR%%/Definitions/booktracker.yml
+%%DATADIR%%/Definitions/bookvault-api.yml
 %%DATADIR%%/Definitions/bootytape.yml
 %%DATADIR%%/Definitions/borgzelle.yml
 %%DATADIR%%/Definitions/boxingtorrents.yml
@@ -576,7 +574,6 @@
 %%DATADIR%%/Definitions/torrenttrader.yml
 %%DATADIR%%/Definitions/totheglory.yml
 %%DATADIR%%/Definitions/totheglory2fa.yml
-%%DATADIR%%/Definitions/tr4ker.yml
 %%DATADIR%%/Definitions/trackerformers.yml
 %%DATADIR%%/Definitions/trackermk.yml
 %%DATADIR%%/Definitions/trackerzero.yml
