@@ -1,5 +1,5 @@
 PORTNAME=	phoenixadult
-DISTVERSION=	1.0.0a576
+DISTVERSION=	1.0.0a577
 CATEGORIES=	www
 MASTER_SITES=	https://codeberg.org/PhoenixAdultProvider/PhoenixAdult/archive/
 DISTNAME=	${PA_COMMIT}
@@ -13,14 +13,14 @@ LICENSE=	GPLv3+
 LICENSE_FILE=	${WRKSRC}/LICENSE
 
 BUILD_DEPENDS=	${PYTHON_PKGNAMEPREFIX}setuptools>=61:devel/py-setuptools@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}wheel>0:devel/py-wheel@${PY_FLAVOR}
+		${PYTHON_PKGNAMEPREFIX}wheel>=0:devel/py-wheel@${PY_FLAVOR}
 RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}argon2-cffi>=23.1:security/py-argon2-cffi@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}babel>=2.16:devel/py-babel@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}cachetools>=5.3:devel/py-cachetools@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}ddgs>=9.0:www/py-ddgs@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}dnspython>=2.6:dns/py-dnspython@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}fastapi>=0.115:www/py-fastapi@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}filelock>=3.12:sysutils/py-filelock@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}filelock>=4.3:sysutils/py-filelock@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}ftfy>=6.1:textproc/py-ftfy@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}httptools>=0.8.0:www/py-httptools@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}httpx2>=2.0:www/py-httpx2@${PY_FLAVOR} \
@@ -37,7 +37,7 @@ RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}argon2-cffi>=23.1:security/py-argon2-cffi@${
 		${PYTHON_PKGNAMEPREFIX}python-slugify>=8.0:textproc/py-python-slugify@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}pyyaml>=5.1:devel/py-pyyaml@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}rapidfuzz>=3.10:devel/py-rapidfuzz@${PY_FLAVOR} \
-		${PYTHON_PKGNAMEPREFIX}sqlite3>0:databases/py-sqlite3@${PY_FLAVOR} \
+		${PYTHON_PKGNAMEPREFIX}sqlite3>=0:databases/py-sqlite3@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}starlette>=0.40:www/py-starlette@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}text-unidecode>=1.3:converters/py-text-unidecode@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}text2digits>=0.1:textproc/py-text2digits@${PY_FLAVOR} \
@@ -74,7 +74,7 @@ PLIST_FILES=	${DATADIR_REL}/env.sample \
 		${DATADIR_REL}/scripts/rename_studio.py \
 		${DATADIR_REL}/scripts/start-with-tunnel.sh
 
-PA_COMMIT=	72516f9cee34a5d9f971d9d7d24b7a26c875faff
+PA_COMMIT=	105218f2843f55e6cf68191db53c65464c28b559
 PA_USER=	phoenixadult
 PA_GROUP=	phoenixadult
 
@@ -91,10 +91,10 @@ MAGICK_DESC=		SVG clearLogo rasterization (librsvg + ImageMagick)
 PLAYWRIGHT_DESC=	JS / AWS-WAF bypass via Playwright and native Chromium
 TUNNEL_DESC=		Cloudflare quick tunnel at boot (rc.conf phoenixadult_tunnel_enable)
 
-CAIROSVG_RUN_DEPENDS=		${PYTHON_PKGNAMEPREFIX}cairosvg>0:graphics/py-cairosvg@${PY_FLAVOR}
+CAIROSVG_RUN_DEPENDS=		${PYTHON_PKGNAMEPREFIX}cairosvg>=0:graphics/py-cairosvg@${PY_FLAVOR}
 FACE_RUN_DEPENDS=		${PYTHON_PKGNAMEPREFIX}numpy>=1.24:math/py-numpy@${PY_FLAVOR} \
 				${PYTHON_PKGNAMEPREFIX}opencv-python-headless>=4.8:graphics/py-opencv-python-headless@${PY_FLAVOR}
-IMPERSONATE_RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}curl-cffi>=0.7:ftp/py-curl-cffi@${PY_FLAVOR}
+IMPERSONATE_RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}curl-cffi>=0.15:ftp/py-curl-cffi@${PY_FLAVOR}
 MAGICKNOX11_RUN_DEPENDS=	magick:graphics/ImageMagick7@nox11 \
 				rsvg-convert:graphics/librsvg2-rust
 MAGICKX11_RUN_DEPENDS=		magick:graphics/ImageMagick7@x11 \
