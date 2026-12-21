@@ -28,7 +28,7 @@ LINUX_DEPENDS=	linux-${LINUX_BASE}-alsa-lib>=0:audio/linux-${LINUX_BASE}-alsa-li
 		linux-${LINUX_BASE}-nss>=0:security/linux-${LINUX_BASE}-nss \
 		linux-${LINUX_BASE}-pango>=0:x11-toolkits/linux-${LINUX_BASE}-pango
 RUN_DEPENDS=	${PYTHON_PKGNAMEPREFIX}greenlet>=3.1.1:devel/py-greenlet@${PY_FLAVOR} \
-		node24>=0:www/node24
+		node26>=0:www/node26
 TEST_DEPENDS=	${PYTHON_PKGNAMEPREFIX}asyncio-atexit>=0:devel/py-asyncio-atexit@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}autobahn>=0:www/py-autobahn@${PY_FLAVOR} \
 		${PYTHON_PKGNAMEPREFIX}cryptography>=0:security/py-cryptography@${PY_FLAVOR} \
