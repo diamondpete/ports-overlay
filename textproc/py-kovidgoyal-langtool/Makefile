@@ -1,6 +1,5 @@
 PORTNAME=	kovidgoyal-langtool
 DISTVERSION=	1.3.0
-PORTREVISION=	2
 CATEGORIES=	textproc python
 MASTER_SITES=	PYPI \
 		https://repo1.maven.org/maven2/org/softcatala/catalan-pos-dict/3.3/:ca \
