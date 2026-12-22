@@ -447,6 +447,7 @@
 %%DATADIR%%/Definitions/ptskit.yml
 %%DATADIR%%/Definitions/pttey.yml
 %%DATADIR%%/Definitions/pttime.yml
+%%DATADIR%%/Definitions/ptying.yml
 %%DATADIR%%/Definitions/ptzone-api.yml
 %%DATADIR%%/Definitions/ptzone.yml
 %%DATADIR%%/Definitions/punkshorror.yml

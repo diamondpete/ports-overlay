@@ -36,4 +36,4 @@ NUGET_NUPKGS=	AngleSharp.Xml:1.4.0 \
 		Microsoft.Extensions.Primitives:8.0.0 \
 		System.Security.Cryptography.ProtectedData:10.0.16 \
 		System.ServiceProcess.ServiceController:10.0.16 \
-		YamlDotNet:18.1.1
+		YamlDotNet:18.1.2
