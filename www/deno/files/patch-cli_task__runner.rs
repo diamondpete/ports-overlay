@@ -1,5 +1,5 @@
 Index: cli/task_runner.rs
---- cli/task_runner.rs.orig	2026-07-01 13:28:43 UTC
+--- cli/task_runner.rs	2026-12-07 15:28:39 UTC
 +++ cli/task_runner.rs
 @@ -328,9 +328,8 @@ impl ShellCommand for NpmCommand {
        );
