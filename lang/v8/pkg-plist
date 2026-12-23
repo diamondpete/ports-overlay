@@ -9,8 +9,11 @@ include/%%GNDIR%%/v8-gn.h
 %%PARTITION_ALLOC%%%%LIBDIR%%/libthird_party_partition_alloc_src_partition_alloc_allocator_core.so
 %%PARTITION_ALLOC%%%%LIBDIR%%/libthird_party_partition_alloc_src_partition_alloc_allocator_shim.so
 %%LIBDIR%%/libv8.so
+%%INTERNAL%%%%LIBDIR%%/libv8_crdtp.so
 %%LIBDIR%%/libv8_libbase.so
 %%LIBDIR%%/libv8_libplatform.so
 libdata/pkgconfig/v8%%SUFFIX%%.pc
+%%INTERNAL%%libdata/pkgconfig/v8_crdtp%%SUFFIX%%.pc
+%%INTERNAL%%libdata/pkgconfig/v8_internal%%SUFFIX%%.pc
 libdata/pkgconfig/v8_libbase%%SUFFIX%%.pc
 libdata/pkgconfig/v8_libplatform%%SUFFIX%%.pc

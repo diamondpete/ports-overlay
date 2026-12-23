@@ -1,0 +1,38 @@
+Build the inspector protocol support (crdtp) as a library of its own too,
+with its symbols exported: libv8 links in its own copy with hidden
+symbols, and embedders generating protocol code with
+third_party/inspector_protocol, like www/deno, need it.
+
+--- third_party/inspector_protocol/BUILD.gn
++++ third_party/inspector_protocol/BUILD.gn
+@@ -39,6 +39,30 @@
+   deps = [ ":crdtp_platform" ]
+ }
+ 
++# The same as a library of its own, with its symbols exported, for embedders
++# generating inspector protocol code themselves: libv8 keeps its copy hidden.
++v8_shared_library("v8_crdtp") {
++  sources = [
++    "crdtp/cbor.cc",
++    "crdtp/dispatch.cc",
++    "crdtp/error_support.cc",
++    "crdtp/json.cc",
++    "crdtp/json_platform_v8.cc",
++    "crdtp/protocol_core.cc",
++    "crdtp/serializable.cc",
++    "crdtp/span.cc",
++    "crdtp/status.cc",
++  ]
++  # V8's include paths, but not its BUILDING_V8_SHARED: this is a user of libv8
++  configs = [ "../..:internal_config_base" ]
++  remove_configs = [ "//build/config/gcc:symbol_visibility_hidden" ]
++  deps = [
++    "../..:v8",
++    "../..:v8_internal_headers",
++    "../..:v8_libbase",
++  ]
++}
++
+ # A small adapter library which only :crdtp may depend on.
+ v8_source_set("crdtp_platform") {
+   visibility = [ ":crdtp" ]

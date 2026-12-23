@@ -1,0 +1,18 @@
+Typed arrays not kept in the heap, those larger than
+v8_typed_array_max_size_in_heap, get a new ArrayBuffer through
+ArrayBufferConstructor, or ArrayBufferConstructor_DoNotInitialize when
+their contents are copied in right after.  Only the former was allowed in
+side-effect-free debug-evaluate, which refused to copy such an array:
+new Uint8Array(new Uint8Array(65)), or any copy when the limit is 0, as
+in the uncapped flavor.
+
+--- src/debug/debug-evaluate.cc	2026-12-09 03:30:00 UTC
++++ src/debug/debug-evaluate.cc
+@@ -677,6 +677,7 @@
+     case Builtin::kTypedArrayPrototypeWith:
+     // ArrayBuffer builtins.
+     case Builtin::kArrayBufferConstructor:
++    case Builtin::kArrayBufferConstructor_DoNotInitialize:
+     case Builtin::kArrayBufferPrototypeGetByteLength:
+     case Builtin::kArrayBufferIsView:
+     case Builtin::kArrayBufferPrototypeSlice:

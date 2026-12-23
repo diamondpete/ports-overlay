@@ -1,0 +1,11 @@
+prefix=%%PREFIX%%
+exec_prefix=${prefix}
+libdir=${prefix}/%%LIBDIR%%
+includedir=${prefix}/include
+
+Name: v8_internal%%SUFFIX%%
+Description: V8 JavaScript Engine, internal API
+Version: %%PORTVERSION%%
+Requires: v8%%SUFFIX%% = %%PORTVERSION%%, v8_libplatform%%SUFFIX%% = %%PORTVERSION%%
+Libs: -L${libdir} %%RPATH%% -lthird_party_abseil-cpp_absl
+Cflags: -iquote${includedir}/v8-internal/v8/third_party/abseil-cpp -I${includedir}/v8-internal -I${includedir}/v8-internal/v8 %%DEFINES%%-DUSING_V8_SHARED -DUSING_V8_SHARED_PRIVATE=1 -DABSL_ALLOCATOR_NOTHROW=1 -DNDEBUG

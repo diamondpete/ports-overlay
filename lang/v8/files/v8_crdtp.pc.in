@@ -1,0 +1,9 @@
+prefix=%%PREFIX%%
+exec_prefix=${prefix}
+libdir=${prefix}/%%LIBDIR%%
+
+Name: v8_crdtp%%SUFFIX%%
+Description: Chrome DevTools protocol support of the V8 inspector
+Version: %%PORTVERSION%%
+Requires: v8_internal%%SUFFIX%% = %%PORTVERSION%%
+Libs: -L${libdir} %%RPATH%% -lv8_crdtp
