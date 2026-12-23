@@ -917,7 +917,6 @@ CARGO_CRATES=	addr2line-0.27.1 \
 		wasm-bindgen-shared-0.2.130 \
 		wasm-streams-0.4.2 \
 		wasm_dep_analyzer-0.4.0 \
-		wasmparser-0.244.0 \
 		wayland-sys-0.31.11 \
 		web-sys-0.3.107 \
 		web-time-1.1.0 \

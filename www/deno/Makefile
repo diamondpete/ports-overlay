@@ -1,6 +1,6 @@
 PORTNAME=	deno
 DISTVERSIONPREFIX=	v
-DISTVERSION=	2.9.9
+DISTVERSION=	2.9.10
 CATEGORIES=	www
 
 MAINTAINER=	ports@FreeBSD.org
@@ -26,11 +26,15 @@ LIB_DEPENDS=	libdbus-1.so:devel/dbus \
 		liblcms2.so:graphics/lcms2 \
 		libsimdutf.so:converters/simdutf \
 		libzstd.so:archivers/zstd
+TEST_DEPENDS=	bash:shells/bash \
+		git:devel/git \
+		node:www/node${NODEJS_VERSION} \
+		npm:www/npm${NODEJS_SUFFIX}
 
 V8_LIBV8=	${LOCALBASE}/lib/v8-uncapped/libv8.so
 
 USES=		cargo cpe gmake llvm:min=21,build localbase:ldflags \
-		pkgconfig python:build sqlite
+		nodejs:env pkgconfig python:build sqlite
 USE_GITHUB=	yes
 GH_ACCOUNT=	denoland
 GH_TUPLE=	denoland:deno_lsp_benchdata:a787434:denolsp/tests/bench/testdata/lsp_benchdata \
@@ -38,6 +42,8 @@ GH_TUPLE=	denoland:deno_lsp_benchdata:a787434:denolsp/tests/bench/testdata/lsp_b
 		denoland:std:9c5b710:denostd/tests/util/std \
 		web-platform-tests:wpt:c937f9d271eb35913c3b5b0635fa7fd5f8c88eec:webp/tests/wpt/suite
 USE_LDCONFIG=	yes
+
+NO_SHLIB_REQUIRES_GLOB=	libv8*.so
 
 # The tests find the source root as the parent of the directory named target
 CARGO_TARGET_DIR=	${WRKSRC}/target
@@ -110,7 +116,9 @@ post-patch:
 		${WRKSRC}/tests/ffi/testdata/thread_safe_test_worker.js \
 		${WRKSRC}/tests/ffi/testdata/thread_safe_test.js \
 		${WRKSRC}/tests/integration/cache_tests.rs \
+		${WRKSRC}/tests/napi/callback_scope_test.js \
 		${WRKSRC}/tests/napi/common.js \
+		${WRKSRC}/tests/specs/compile/ffi/main.ts \
 		${WRKSRC}/tests/unit/build_test.ts \
 		${WRKSRC}/tests/unit/dir_test.ts
 
@@ -201,16 +209,30 @@ TEST_SKIP+=	unit::utime_test unit_node::_fs::_fs_stat_test \
 		unit_node::_fs::_fs_lstat_test
 # No GPU (nor Vulkan driver) to run WebGPU on
 TEST_SKIP+=	unit::webgpu_test unit::canvas_test unit::jupyter_test
+# `deno publish` and `deno pack` run the jsr CLI, which has no FreeBSD build
+TEST_SKIP+=	specs::publish:: specs::pack:: specs::init::lib \
+		specs::jsr::excluded_export_module \
+		specs::jsr::no_unused_params integration::publish
 # playwright-core has no FreeBSD support
 TEST_SKIP+=	specs::npm::playwright_compat
+# These expect the "> script" lines that npm 12 no longer prints
+TEST_SKIP+=	specs::task::bin_package::sets_up_bin_dir \
+		specs::task::npm_run::npm_run_args \
+		specs::task::npx_installed_pkg_non_byonm
+# Connects to 0.0.0.0, which FreeBSD 15 refuses by default (see the sysctl
+# net.inet.ip.connect_inaddr_wild)
+TEST_SKIP+=	node_compat::parallel::test-cluster-net-listen-ipv6only-false
 
 TEST_ENV?=	FILE_TEST_RUNNER_SKIP="${TEST_SKIP}" \
 		FILE_TEST_RUNNER_PARALLELISM=${MAKE_JOBS_NUMBER} \
-		RUST_TEST_THREADS=${MAKE_JOBS_NUMBER}
+		RUST_TEST_THREADS=${MAKE_JOBS_NUMBER} \
+		LD_LIBRARY_PATH=${V8_LIBV8:H} \
+		PATH=${CARGO_TARGET_DIR}/release:${PATH} \
+		TERM=xterm
 
 pre-test:
-# the backups of patch(1) would show up in tests that list directories
-	@${FIND} ${WRKSRC}/tests -name '*.orig' -delete
+# the backups of patch(1) and sed(1) would show up in tests that list directories
+	@${FIND} ${WRKSRC}/tests \( -name '*.orig' -o -name '*.bak' \) -delete
 
 do-test:
 	@cd ${WRKSRC}; rc=0; \
