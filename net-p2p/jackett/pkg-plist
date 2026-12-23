@@ -414,6 +414,7 @@
 %%DATADIR%%/Definitions/peeratiko.yml
 %%DATADIR%%/Definitions/peergarden.yml
 %%DATADIR%%/Definitions/peersfm.yml
+%%DATADIR%%/Definitions/pepetorrent.yml
 %%DATADIR%%/Definitions/phoenixproject.yml
 %%DATADIR%%/Definitions/phoenixpt-api.yml
 %%DATADIR%%/Definitions/phoenixpt.yml
@@ -473,6 +474,7 @@
 %%DATADIR%%/Definitions/redangel.yml
 %%DATADIR%%/Definitions/redstartorrent.yml
 %%DATADIR%%/Definitions/reelflix-api.yml
+%%DATADIR%%/Definitions/retroflix.yml
 %%DATADIR%%/Definitions/retromoviesclub-api.yml
 %%DATADIR%%/Definitions/retrotoon.yml
 %%DATADIR%%/Definitions/rgfootball.yml
@@ -515,6 +517,7 @@
 %%DATADIR%%/Definitions/sosulki.yml
 %%DATADIR%%/Definitions/soulvoice-api.yml
 %%DATADIR%%/Definitions/soulvoice.yml
+%%DATADIR%%/Definitions/speedapp.yml
 %%DATADIR%%/Definitions/speedmasterhd.yml
 %%DATADIR%%/Definitions/spiritofrevolution.yml
 %%DATADIR%%/Definitions/sportscora.yml
@@ -613,6 +616,7 @@
 %%DATADIR%%/Definitions/vsthouse.yml
 %%DATADIR%%/Definitions/vstorrent.yml
 %%DATADIR%%/Definitions/vsttorrents.yml
+%%DATADIR%%/Definitions/vultu.yml
 %%DATADIR%%/Definitions/whiteangel.yml
 %%DATADIR%%/Definitions/wihd.yml
 %%DATADIR%%/Definitions/wintersakura.yml
