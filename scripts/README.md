@@ -265,6 +265,9 @@ the jail gets the dependencies of that option set. To test only
 Dependencies are read from the first overlay with a copy of the port when
 `-o` is given, `overlay` before `ports`, which is the copy poudriere builds;
 otherwise from the tree under `/usr/local/poudriere/ports/<tree>`.
+The lookup reads `/usr/local/etc/poudriere.d/make.conf` in place of the host's
+`/etc/make.conf`, so it picks the same `DEFAULT_VERSIONS` as the jail. It does not
+read the per-jail, per-tree or per-set `make.conf` files.
 
 The interactive shell runs as `nobody`, not root, because service fixtures
 spawn real daemons and some refuse to start as root — `memcached` exits with
