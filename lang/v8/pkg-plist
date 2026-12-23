@@ -1,0 +1,16 @@
+%%BINARIES%%bin/d8
+%%BINARIES%%bin/mkgrokdump
+%%BINARIES%%bin/mksnapshot
+%%BINARIES%%bin/v8_shell
+include/%%GNDIR%%/v8-gn.h
+%%GOOGLE_ZLIB%%%%LIBDIR%%/libchrome_zlib.so
+%%LIBDIR%%/libthird_party_abseil-cpp_absl.so
+%%PARTITION_ALLOC%%%%LIBDIR%%/libthird_party_partition_alloc_src_partition_alloc_allocator_base.so
+%%PARTITION_ALLOC%%%%LIBDIR%%/libthird_party_partition_alloc_src_partition_alloc_allocator_core.so
+%%PARTITION_ALLOC%%%%LIBDIR%%/libthird_party_partition_alloc_src_partition_alloc_allocator_shim.so
+%%LIBDIR%%/libv8.so
+%%LIBDIR%%/libv8_libbase.so
+%%LIBDIR%%/libv8_libplatform.so
+libdata/pkgconfig/v8%%SUFFIX%%.pc
+libdata/pkgconfig/v8_libbase%%SUFFIX%%.pc
+libdata/pkgconfig/v8_libplatform%%SUFFIX%%.pc
