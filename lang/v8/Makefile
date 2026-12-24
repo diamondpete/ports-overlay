@@ -52,7 +52,8 @@ _V8_FLAVOR=	${FLAVOR}
 .  endif
 .endif
 
-CONFLICTS_INSTALL=	v8-beta
+# Each package conflicts with its counterpart of lang/v8-beta
+CONFLICTS_INSTALL=	v8-beta${PKGNAMESUFFIX}
 
 # V8's source tree, for the embedders of its internal API
 _V8_INTERNAL=	include/v8-internal/v8
