@@ -222,13 +222,14 @@ TEST_SKIP+=	specs::task::bin_package::sets_up_bin_dir \
 # Connects to 0.0.0.0, which FreeBSD 15 refuses by default (see the sysctl
 # net.inet.ip.connect_inaddr_wild)
 TEST_SKIP+=	node_compat::parallel::test-cluster-net-listen-ipv6only-false
+# Expects colors if there is a terminal, but the test runner sets NO_COLOR
+TEST_SKIP+=	node_compat::parallel::test-util-styletext
 
 TEST_ENV?=	FILE_TEST_RUNNER_SKIP="${TEST_SKIP}" \
 		FILE_TEST_RUNNER_PARALLELISM=${MAKE_JOBS_NUMBER} \
 		RUST_TEST_THREADS=${MAKE_JOBS_NUMBER} \
 		LD_LIBRARY_PATH=${V8_LIBV8:H} \
-		PATH=${CARGO_TARGET_DIR}/release:${PATH} \
-		TERM=xterm
+		PATH=${CARGO_TARGET_DIR}/release:${PATH}
 
 pre-test:
 # the backups of patch(1) and sed(1) would show up in tests that list directories
