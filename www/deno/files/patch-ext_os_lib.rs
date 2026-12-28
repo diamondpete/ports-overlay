@@ -1,4 +1,4 @@
---- ext/os/lib.rs	2026-12-07 15:28:39 UTC
+--- ext/os/lib.rs.orig	2026-12-22 11:51:15 UTC
 +++ ext/os/lib.rs
 @@ -5,6 +5,7 @@ use std::ops::ControlFlow;
  use std::env;

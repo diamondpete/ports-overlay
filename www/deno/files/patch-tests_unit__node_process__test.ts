@@ -1,4 +1,4 @@
---- tests/unit_node/process_test.ts	2026-12-07 15:28:39 UTC
+--- tests/unit_node/process_test.ts.orig	2026-12-22 11:51:15 UTC
 +++ tests/unit_node/process_test.ts
 @@ -688,16 +688,16 @@ Deno.test({
      const expected = ["65536", "foo", "bar", "null", "end"];

@@ -1,9 +1,14 @@
 // Build script of the v8 crate for FreeBSD ports: instead of building V8 and
-// its dependencies with GN, compile the bindings against lang/v8@uncapped,
-// which provides V8, crdtp and the internal headers the bindings use.
+// its dependencies with GN, compile the bindings against the public API of
+// lang/v8@uncapped, found through v8_uncapped.pc and
+// v8_libplatform_uncapped.pc.  The inspector protocol library (crdtp) and
+// its generator are taken from the crate, with the number conversions of
+// crdtp's JSON in src/crdtp_json_platform.cc instead of V8's, which use its
+// internals.  After the design of Mikhail Teterin.
 //
-// Environment (all optional): CXX, AR, PKG_CONFIG, PYTHON, LIBCLANG_PATH,
-// V8_PC_SUFFIX (suffix of the pkg-config files of lang/v8, "_uncapped").
+// Environment (all optional): RUSTY_V8_CXX (else CXX), AR, PKG_CONFIG,
+// PYTHON, LIBCLANG_PATH, NUM_JOBS, V8_PC_SUFFIX (suffix of the pkg-config
+// files, "_uncapped").
 
 use std::env;
 use std::fs;
@@ -22,30 +27,45 @@ fn run(command: &mut Command) {
   assert!(status.success(), "{command:?} failed: {status}");
 }
 
-/// Output of `pkg-config <what> <modules>`, split into words.
-fn pkg_config(what: &str, modules: &[&str]) -> Vec<String> {
+fn modules() -> Vec<String> {
   let suffix = var("V8_PC_SUFFIX", "_uncapped");
+  vec![format!("v8{suffix}"), format!("v8_libplatform{suffix}")]
+}
+
+/// Output of `pkg-config <args> <modules>`.
+fn pkg_config(args: &[&str], modules: &[String]) -> String {
   let output = Command::new(var("PKG_CONFIG", "pkg-config"))
-    .arg(what)
-    .args(modules.iter().map(|m| format!("{m}{suffix}")))
+    .args(args)
+    .args(modules)
     .output()
     .expect("could not run pkg-config");
   assert!(
     output.status.success(),
-    "pkg-config {what} {modules:?} failed: {}",
+    "pkg-config {args:?} {modules:?} failed: {}",
     String::from_utf8_lossy(&output.stderr)
   );
-  String::from_utf8(output.stdout)
-    .unwrap()
+  String::from_utf8(output.stdout).unwrap().trim().to_string()
+}
+
+fn pkg_config_words(what: &str) -> Vec<String> {
+  pkg_config(&[what], &modules())
     .split_whitespace()
     .map(str::to_string)
     .collect()
 }
 
+/// A variable of v8_uncapped.pc.
+fn pkg_config_variable(name: &str) -> String {
+  let value =
+    pkg_config(&[&format!("--variable={name}")], &modules()[..1]);
+  assert!(!value.is_empty(), "{} has no variable {name}", modules()[0]);
+  value
+}
+
 fn main() {
   println!("cargo:rerun-if-changed=build.rs");
   println!("cargo:rerun-if-changed=src");
-  for env in ["CXX", "AR", "PKG_CONFIG", "PYTHON", "V8_PC_SUFFIX"] {
+  for env in ["RUSTY_V8_CXX", "CXX", "AR", "PKG_CONFIG", "PYTHON", "V8_PC_SUFFIX"] {
     println!("cargo:rerun-if-env-changed={env}");
   }
 
@@ -65,24 +85,31 @@ fn main() {
 
   let root = env::current_dir().unwrap();
   let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
-  let simdutf = env::var_os("CARGO_FEATURE_SIMDUTF").is_some();
 
-  let cflags = pkg_config(
-    "--cflags",
-    &["v8_internal", "v8_crdtp", "v8", "v8_libplatform"],
-  );
+  // The public headers, how V8 was configured being in v8-gn.h, but for the
+  // size up to which typed arrays are kept in the JavaScript heap, which
+  // src/binding.hpp gives to Rust
+  let mut cflags = pkg_config_words("--cflags");
+  cflags.push("-DUSING_V8_SHARED".to_string());
+  cflags.push("-DUSING_V8_PLATFORM_SHARED".to_string());
+  cflags.push(format!(
+    "-DV8_TYPED_ARRAY_MAX_SIZE_IN_HEAP={}",
+    pkg_config_variable("typed_array_max_size_in_heap")
+  ));
+
   let mut args = vec![
     "-std=c++20".to_string(),
     "-fPIC".to_string(),
     "-O2".to_string(),
+    "-DNDEBUG".to_string(),
+    "-fno-exceptions".to_string(),
     "-fno-rtti".to_string(),
-    "-Wno-invalid-offsetof".to_string(),
     format!("-I{}", root.display()),
     format!("-I{}", out.display()),
   ];
   args.extend(cflags.iter().cloned());
-  if simdutf {
-    // binding.cc includes "third_party/simdutf/simdutf.h"
+  if env::var_os("CARGO_FEATURE_SIMDUTF").is_some() {
+    // The bindings include simdutf as from a Chromium checkout
     let shim = out.join("third_party/simdutf");
     fs::create_dir_all(&shim).unwrap();
     fs::write(shim.join("simdutf.h"), "#include <simdutf.h>\n").unwrap();
@@ -91,11 +118,25 @@ fn main() {
 
   let protocol = generate_protocol(&out);
 
+  let crdtp = root.join("v8/third_party/inspector_protocol/crdtp");
   let mut sources = vec![
     root.join("src/binding.cc"),
     root.join("src/crdtp_binding.cc"),
+    root.join("src/crdtp_json_platform.cc"),
     root.join("src/deno_inspector/string_util.cc"),
   ];
+  for name in [
+    "cbor",
+    "dispatch",
+    "error_support",
+    "json",
+    "protocol_core",
+    "serializable",
+    "span",
+    "status",
+  ] {
+    sources.push(crdtp.join(format!("{name}.cc")));
+  }
   sources.extend(protocol);
   let objects = compile(&sources, &args, &out);
 
@@ -105,10 +146,7 @@ fn main() {
   println!("cargo:rustc-link-search=native={}", out.display());
   println!("cargo:rustc-link-lib=static=rusty_v8");
 
-  for flag in pkg_config(
-    "--libs",
-    &["v8_crdtp", "v8", "v8_libbase", "v8_libplatform"],
-  ) {
+  for flag in pkg_config_words("--libs") {
     if let Some(dir) = flag.strip_prefix("-L") {
       println!("cargo:rustc-link-search=native={dir}");
     } else if let Some(lib) = flag.strip_prefix("-l") {
@@ -118,7 +156,7 @@ fn main() {
     }
   }
   println!("cargo:rustc-link-lib=dylib=c++");
-  if simdutf {
+  if env::var_os("CARGO_FEATURE_SIMDUTF").is_some() {
     println!("cargo:rustc-link-lib=dylib=simdutf");
   }
 
@@ -126,16 +164,11 @@ fn main() {
 }
 
 /// Generates the sources of the protocol of src/deno_inspector with the
-/// generator that lang/v8 installs, like V8's own build does.
+/// generator of the crate, as src/deno_inspector/BUILD.gn does.
 fn generate_protocol(out: &Path) -> Vec<PathBuf> {
-  let generator = var(
-    "V8_INSPECTOR_PROTOCOL",
-    &format!(
-      "{}/share/v8/inspector_protocol",
-      pkg_config_variable("v8_internal", "prefix")
-    ),
-  );
-  let generator = Path::new(&generator);
+  let generator = env::current_dir()
+    .unwrap()
+    .join("v8/third_party/inspector_protocol");
   let source = Path::new("src/deno_inspector");
   let base = out.join("src/deno_inspector");
   fs::create_dir_all(&base).unwrap();
@@ -149,12 +182,15 @@ fn generate_protocol(out: &Path) -> Vec<PathBuf> {
       .arg(&json),
   );
 
-  // The protocol of V8 is imported from the one that lang/v8 installs
+  // The protocol of V8 is imported from the one that lang/v8-headers
+  // installs, which v8-inspector-protocol.h is made from
+  let js_protocol =
+    Path::new(&pkg_config_variable("includedir")).join("js_protocol.pdl");
   let config = fs::read_to_string(source.join("inspector_protocol_config.json"))
     .unwrap()
     .replace(
       "../../v8/include/js_protocol.pdl",
-      &format!("{}/js_protocol.pdl", pkg_config_variable("v8_internal", "includedir")),
+      js_protocol.to_str().unwrap(),
     );
   let config_path = base.join("inspector_protocol_config.json");
   fs::write(&config_path, config).unwrap();
@@ -170,28 +206,16 @@ fn generate_protocol(out: &Path) -> Vec<PathBuf> {
       .arg(&config_path)
       .arg("--config_value")
       .arg(format!("protocol.path={}", json.display()))
-      // as included by V8's own sources, from lang/v8's internal headers
       .arg("--config_value")
       .arg("crdtp.dir=v8/third_party/inspector_protocol/crdtp")
       .arg("--inspector_protocol_dir")
-      .arg(generator),
+      .arg(&generator),
   );
 
   ["Protocol", "IO", "Network", "NodeRuntime", "NodeTracing", "NodeWorker", "Target"]
     .iter()
     .map(|name| base.join(format!("protocol/{name}.cpp")))
     .collect()
-}
-
-fn pkg_config_variable(module: &str, name: &str) -> String {
-  let suffix = var("V8_PC_SUFFIX", "_uncapped");
-  let output = Command::new(var("PKG_CONFIG", "pkg-config"))
-    .arg(format!("--variable={name}"))
-    .arg(format!("{module}{suffix}"))
-    .output()
-    .expect("could not run pkg-config");
-  assert!(output.status.success(), "pkg-config {module}: no {name}");
-  String::from_utf8(output.stdout).unwrap().trim().to_string()
 }
 
 /// Compiles the sources, NUM_JOBS at a time, and returns the object files.
@@ -209,7 +233,7 @@ fn compile(sources: &[PathBuf], args: &[String], out: &Path) -> Vec<PathBuf> {
     if children.len() >= jobs {
       wait(children.remove(0));
     }
-    let mut command = Command::new(var("CXX", "c++"));
+    let mut command = Command::new(var("RUSTY_V8_CXX", &var("CXX", "c++")));
     command.args(args).arg("-c").arg(source).arg("-o").arg(object);
     children.push((
       format!("{command:?}"),
@@ -236,17 +260,9 @@ fn build_binding(root: &Path, out: &Path, cflags: &[String]) {
     // it, so skip that header by defining its include guard.
     "-D_LIBCPP___TYPE_TRAITS_ALIGNED_UNION_H".to_string(),
   ];
-  // Only the public API: V8's defines and include directories
-  clang_args.extend(cflags.iter().filter(|f| !f.contains("v8-internal")).cloned());
-  if let Ok(libclang) = env::var("LIBCLANG_PATH") {
-    // builtin headers (stddef.h, etc) of the same Clang
-    let clang = Path::new(&libclang).parent().unwrap().join("bin/clang");
-    if let Ok(output) = Command::new(clang).arg("-print-resource-dir").output()
-    {
-      let dir = String::from_utf8(output.stdout).unwrap();
-      clang_args.push(format!("-isystem{}/include", dir.trim()));
-    }
-  }
+  clang_args.extend(cflags.iter().cloned());
+  // libclang finds its builtin headers (stddef.h, ...) by itself, after
+  // those of libc++: adding them with -isystem would put them first.
 
   let bindings = bindgen::Builder::default()
     .header("src/binding.hpp")
