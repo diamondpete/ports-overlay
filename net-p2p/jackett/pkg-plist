@@ -213,7 +213,6 @@
 %%DATADIR%%/Definitions/extremebits.yml
 %%DATADIR%%/Definitions/eztv.yml
 %%DATADIR%%/Definitions/eztvl.yml
-%%DATADIR%%/Definitions/f1carreras-api.yml
 %%DATADIR%%/Definitions/fanoin.yml
 %%DATADIR%%/Definitions/fappaizuri.yml
 %%DATADIR%%/Definitions/fappaizuri2fa.yml
@@ -247,8 +246,6 @@
 %%DATADIR%%/Definitions/hd-club.yml
 %%DATADIR%%/Definitions/hd-unit3d-api.yml
 %%DATADIR%%/Definitions/hdarea.yml
-%%DATADIR%%/Definitions/hdbao-api.yml
-%%DATADIR%%/Definitions/hdbao.yml
 %%DATADIR%%/Definitions/hdc.yml
 %%DATADIR%%/Definitions/hdchina.yml
 %%DATADIR%%/Definitions/hdclone.yml
@@ -266,6 +263,7 @@
 %%DATADIR%%/Definitions/hdspacecookie.yml
 %%DATADIR%%/Definitions/hdtime.yml
 %%DATADIR%%/Definitions/hdtorrents.yml
+%%DATADIR%%/Definitions/hdtorrents2fa.yml
 %%DATADIR%%/Definitions/hdtorrentsit.yml
 %%DATADIR%%/Definitions/hdturk.yml
 %%DATADIR%%/Definitions/hdu.yml
@@ -392,6 +390,7 @@
 %%DATADIR%%/Definitions/nordicbytes.yml
 %%DATADIR%%/Definitions/nordicquality.yml
 %%DATADIR%%/Definitions/nostradamus.yml
+%%DATADIR%%/Definitions/novahd-api.yml
 %%DATADIR%%/Definitions/novahd.yml
 %%DATADIR%%/Definitions/nyaasi.yml
 %%DATADIR%%/Definitions/okpt.yml
@@ -449,8 +448,6 @@
 %%DATADIR%%/Definitions/ptlgs.yml
 %%DATADIR%%/Definitions/ptsbao-api.yml
 %%DATADIR%%/Definitions/ptsbao.yml
-%%DATADIR%%/Definitions/ptskit-api.yml
-%%DATADIR%%/Definitions/ptskit.yml
 %%DATADIR%%/Definitions/pttey.yml
 %%DATADIR%%/Definitions/pttime.yml
 %%DATADIR%%/Definitions/ptying.yml
@@ -522,8 +519,8 @@
 %%DATADIR%%/Definitions/spiritofrevolution.yml
 %%DATADIR%%/Definitions/sportscora.yml
 %%DATADIR%%/Definitions/sportscult.yml
-%%DATADIR%%/Definitions/sportshd-api.yml
 %%DATADIR%%/Definitions/springsunday.yml
+%%DATADIR%%/Definitions/stageabove-api.yml
 %%DATADIR%%/Definitions/stellarwinds.yml
 %%DATADIR%%/Definitions/sukebeinyaasi.yml
 %%DATADIR%%/Definitions/superbits.yml
@@ -564,7 +561,6 @@
 %%DATADIR%%/Definitions/torrent9.yml
 %%DATADIR%%/Definitions/torrentbd.yml
 %%DATADIR%%/Definitions/torrentby.yml
-%%DATADIR%%/Definitions/torrentbyte.yml
 %%DATADIR%%/Definitions/torrentccf.yml
 %%DATADIR%%/Definitions/torrentclaw.yml
 %%DATADIR%%/Definitions/torrentdd.yml
