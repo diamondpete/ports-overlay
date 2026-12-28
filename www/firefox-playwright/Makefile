@@ -1,5 +1,5 @@
 PORTNAME=	firefox-playwright
-DISTVERSION=	162.0.2
+DISTVERSION=	162.0.3
 CATEGORIES=	www
 MASTER_SITES=	MOZILLA/firefox/releases/${DISTVERSION}${DISTVERSIONSUFFIX}/source \
 		MOZILLA/firefox/candidates/${DISTVERSION}${DISTVERSIONSUFFIX}-candidates/build1/source
