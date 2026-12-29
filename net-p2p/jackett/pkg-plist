@@ -211,8 +211,6 @@
 %%DATADIR%%/Definitions/explosiv-world.yml
 %%DATADIR%%/Definitions/extratorrent-st.yml
 %%DATADIR%%/Definitions/extremebits.yml
-%%DATADIR%%/Definitions/eztv.yml
-%%DATADIR%%/Definitions/eztvl.yml
 %%DATADIR%%/Definitions/fanoin.yml
 %%DATADIR%%/Definitions/fappaizuri.yml
 %%DATADIR%%/Definitions/fappaizuri2fa.yml
@@ -368,6 +366,7 @@
 %%DATADIR%%/Definitions/mvgroupforum.yml
 %%DATADIR%%/Definitions/mvgroupmain.yml
 %%DATADIR%%/Definitions/mypornclub.yml
+%%DATADIR%%/Definitions/myspleen-api.yml
 %%DATADIR%%/Definitions/myspleen.yml
 %%DATADIR%%/Definitions/nanyangpt.yml
 %%DATADIR%%/Definitions/ncore.yml
