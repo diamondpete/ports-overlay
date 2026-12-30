@@ -76,9 +76,10 @@ datadir="%%DATADIR%%"
 piddir="/var/run/${name}"
 pidfile="${piddir}/${name}.pid"
 logdir="${phoenixadult_dir}/logs"
-vpn_marker="${piddir}/vpn.boottime"
+vpn_marker="/var/run/${name}-vpn.boottime"
+vpn_output="/var/run/${name}-vpn.out"
 tunnel_pidfile="${piddir}/tunnel.pid"
-vpnwatch_pidfile="${piddir}/vpnwatch.pid"
+vpnwatch_pidfile="/var/run/${name}-vpnwatch.pid"
 
 # Exported so the launcher (run as the service user) inherits them.
 export PHOENIXADULT_DIR="${phoenixadult_dir}"
@@ -107,14 +108,27 @@ _phoenixadult_dirs()
 	done
 }
 
+# The service user owns the data, log and pid dirs and could point any name in them
+# elsewhere, so root never writes there: these run as that user.
+_phoenixadult_as_user()
+{
+	# su(1) runs root's own shell, which may be csh.
+	PA_CMD="$1" su -m "${phoenixadult_user}" -c 'exec /bin/sh -c "$PA_CMD"'
+}
+
+_phoenixadult_log()
+{
+	_phoenixadult_as_user "[ ! -e '${logdir}/$1' ] || [ -w '${logdir}/$1' ] || mv -f '${logdir}/$1' '${logdir}/$1.old'; cat >>'${logdir}/$1'"
+}
+
 phoenixadult_prestart()
 {
 	_phoenixadult_dirs
 	# The data dir is pkg-installed root-owned, so if STATE_DB_PATH points here the
-	# service user cannot create the database (readonly-db errors). Give it the dir
-	# (not the pkg files inside it) on every start, so a pkg upgrade that re-installs
-	# root-owned self-corrects. Harmless when the DB lives elsewhere.
-	chown "${phoenixadult_user}:${phoenixadult_group}" "${datadir}" 2>/dev/null || true
+	# service user cannot create the database (readonly-db errors). Let its group add
+	# files on every start, so a pkg upgrade that resets the dir self-corrects. The
+	# sticky bit keeps the pkg files out of its reach.
+	chown "root:${phoenixadult_group}" "${datadir}" && chmod 1775 "${datadir}"
 
 	if checkyesno phoenixadult_vpn_enable; then
 		phoenixadult_vpn
@@ -132,14 +146,16 @@ phoenixadult_vpn()
 		return 0
 	fi
 	echo "Connecting VPN: ${phoenixadult_vpn_dir}/${phoenixadult_vpn_cmd#./}"
-	echo "$(date '+%F %T') connecting VPN" >>"${logdir}/vpn.log"
+	echo "$(date '+%F %T') connecting VPN" | _phoenixadult_log vpn.log
+	(umask 077 && : >"${vpn_output}")
 	_limit=""
 	[ "${phoenixadult_vpn_timeout}" -gt 0 ] && _limit="timeout --foreground ${phoenixadult_vpn_timeout}"
-	if (cd "${phoenixadult_vpn_dir}" && PATH="${PATH}:/usr/local/sbin:/usr/local/bin" ${_limit} ${phoenixadult_vpn_cmd}) </dev/null >>"${logdir}/vpn.log" 2>&1; then
+	if (cd "${phoenixadult_vpn_dir}" && PATH="${PATH}:/usr/local/sbin:/usr/local/bin" ${_limit} ${phoenixadult_vpn_cmd}) </dev/null >"${vpn_output}" 2>&1; then
 		echo "${_boot}" >"${vpn_marker}"
 	else
 		warn "VPN setup failed or timed out; see ${logdir}/vpn.log"
 	fi
+	_phoenixadult_log vpn.log <"${vpn_output}"
 }
 
 _phoenixadult_vpn_ok()
@@ -152,7 +168,7 @@ phoenixadult_vpncheck()
 	_phoenixadult_vpn_ok && return 0
 	sleep 10
 	_phoenixadult_vpn_ok && return 0
-	echo "$(date '+%F %T') ${phoenixadult_vpn_check_host} does not resolve; reconnecting" >>"${logdir}/vpn.log"
+	echo "$(date '+%F %T') ${phoenixadult_vpn_check_host} does not resolve; reconnecting" | _phoenixadult_log vpn.log
 	phoenixadult_vpn force
 }
 
@@ -160,7 +176,7 @@ phoenixadult_vpn_watchdog()
 {
 	[ "${phoenixadult_vpn_watch}" -gt 0 ] || return 0
 	pgrep -qF "${vpnwatch_pidfile}" 2>/dev/null && return 0
-	/usr/sbin/daemon -P "${vpnwatch_pidfile}" -t "${name}-vpnwatch" -o "${logdir}/vpn.log" \
+	/usr/sbin/daemon -P "${vpnwatch_pidfile}" -t "${name}-vpnwatch" -f \
 		/bin/sh -c "while sleep ${phoenixadult_vpn_watch}; do /usr/sbin/service ${name} vpncheck; done"
 }
 
@@ -174,8 +190,8 @@ phoenixadult_tunnel()
 	_phoenixadult_dirs
 	if pgrep -qF "${tunnel_pidfile}" 2>/dev/null; then
 		[ "$1" = "force" ] || return 0
-		_old=$(cat "${tunnel_pidfile}")
-		kill "${_old}"
+		_old=$(pgrep -F "${tunnel_pidfile}")
+		_phoenixadult_as_user "pkill -F '${tunnel_pidfile}'"
 		pwait -t 10 "${_old}" 2>/dev/null
 	fi
 	if [ ! -x /usr/local/bin/cloudflared ]; then
@@ -184,11 +200,14 @@ phoenixadult_tunnel()
 	fi
 	_before=$(_phoenixadult_base_url)
 	echo "Opening Cloudflare tunnel to port ${phoenixadult_port}."
-	# The script restarts the app only when it is already running: at boot the
-	# app starts after this returns, and a later reconnect moves it to the new URL.
-	APPLY_CMD="service ${name} status >/dev/null 2>&1 && service ${name} restart || :" \
-		/usr/sbin/daemon -r -R 10 -P "${tunnel_pidfile}" -t "${name}-tunnel" -o "${logdir}/tunnel.log" \
-		/bin/sh "${datadir}/scripts/start-with-tunnel.sh"
+	: | _phoenixadult_log tunnel.log
+	# The script ends the app only when it is already running, and its daemon(8) starts
+	# it again on the new URL. At boot the app starts after this returns.
+	(
+		export HOME="${phoenixadult_dir}"
+		export APPLY_CMD="pgrep -qF '${pidfile}' && pkill -P \"\$(cat '${pidfile}')\" || :"
+		_phoenixadult_as_user "exec /usr/sbin/daemon -r -R 10 -P '${tunnel_pidfile}' -t '${name}-tunnel' -o '${logdir}/tunnel.log' /bin/sh '${datadir}/scripts/start-with-tunnel.sh'"
+	)
 	_i=0
 	while [ "${_i}" -lt "${phoenixadult_tunnel_wait}" ]; do
 		[ "$(_phoenixadult_base_url)" != "${_before}" ] && return 0
