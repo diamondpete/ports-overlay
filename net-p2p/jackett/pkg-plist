@@ -56,7 +56,6 @@
 %%DATADIR%%/Content/login.html
 %%DATADIR%%/DateTimeRoutines.dll
 %%DATADIR%%/DateTimeRoutines.pdb
-%%DATADIR%%/Definitions/0dayfiles-api.yml
 %%DATADIR%%/Definitions/0daykiev.yml
 %%DATADIR%%/Definitions/0magnet.yml
 %%DATADIR%%/Definitions/1337x.yml
@@ -95,7 +94,6 @@
 %%DATADIR%%/Definitions/arabafenice.yml
 %%DATADIR%%/Definitions/arabicsource-api.yml
 %%DATADIR%%/Definitions/arabp2p.yml
-%%DATADIR%%/Definitions/arabscene.yml
 %%DATADIR%%/Definitions/arabtorrents.yml
 %%DATADIR%%/Definitions/asiancinema.yml
 %%DATADIR%%/Definitions/asiandvdclub.yml
@@ -146,7 +144,6 @@
 %%DATADIR%%/Definitions/capybarabr.yml
 %%DATADIR%%/Definitions/carpathians.yml
 %%DATADIR%%/Definitions/carpt.yml
-%%DATADIR%%/Definitions/cathoderaytube.yml
 %%DATADIR%%/Definitions/catorrent.yml
 %%DATADIR%%/Definitions/ceskeforum.yml
 %%DATADIR%%/Definitions/cgpeers.yml
@@ -242,7 +239,6 @@
 %%DATADIR%%/Definitions/happyfappy2fa.yml
 %%DATADIR%%/Definitions/hawke-uno.yml
 %%DATADIR%%/Definitions/hd-club.yml
-%%DATADIR%%/Definitions/hd-unit3d-api.yml
 %%DATADIR%%/Definitions/hdarea.yml
 %%DATADIR%%/Definitions/hdc.yml
 %%DATADIR%%/Definitions/hdchina.yml
@@ -345,7 +341,6 @@
 %%DATADIR%%/Definitions/mazepa.yml
 %%DATADIR%%/Definitions/mdan.yml
 %%DATADIR%%/Definitions/megapeer.yml
-%%DATADIR%%/Definitions/mesevilag.yml
 %%DATADIR%%/Definitions/metalguru.yml
 %%DATADIR%%/Definitions/metaltracker.yml
 %%DATADIR%%/Definitions/midnightscene.yml
@@ -641,7 +636,6 @@
 %%DATADIR%%/Definitions/zmpt-api.yml
 %%DATADIR%%/Definitions/zmpt.yml
 %%DATADIR%%/Definitions/zootoons.yml
-%%DATADIR%%/Definitions/zrpt.yml
 %%DATADIR%%/Definitions/ztracker.yml
 %%DATADIR%%/Definitions/zxxclub.yml
 %%DATADIR%%/FlareSolverrSharp.dll
