@@ -1,5 +1,5 @@
 PORTNAME=	sabnzbd
-DISTVERSION=	5.2.0
+DISTVERSION=	5.2.1
 CATEGORIES=	news
 MASTER_SITES=	https://github.com/${PORTNAME}/${PORTNAME}/releases/download/${DISTVERSION}/
 DISTNAME=	SABnzbd-${DISTVERSION}-src
