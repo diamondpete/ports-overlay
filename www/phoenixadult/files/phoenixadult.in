@@ -205,7 +205,7 @@ phoenixadult_tunnel()
 	# it again on the new URL. At boot the app starts after this returns.
 	(
 		export HOME="${phoenixadult_dir}"
-		export APPLY_CMD="pgrep -qF '${pidfile}' && pkill -P \"\$(cat '${pidfile}')\" || :"
+		export APPLY_CMD="pgrep -qF '${pidfile}' 2>/dev/null && pkill -P \"\$(cat '${pidfile}')\" || :"
 		_phoenixadult_as_user "exec /usr/sbin/daemon -r -R 10 -P '${tunnel_pidfile}' -t '${name}-tunnel' -o '${logdir}/tunnel.log' /bin/sh '${datadir}/scripts/start-with-tunnel.sh'"
 	)
 	_i=0
