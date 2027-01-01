@@ -225,6 +225,7 @@
 %%DATADIR%%/Definitions/funzone-api.yml
 %%DATADIR%%/Definitions/futuretorrent.yml
 %%DATADIR%%/Definitions/fuzer.yml
+%%DATADIR%%/Definitions/fyqtracker.yml
 %%DATADIR%%/Definitions/g3minitr4ck3r-api.yml
 %%DATADIR%%/Definitions/gay-torrents.yml
 %%DATADIR%%/Definitions/gaytorrentru.yml
@@ -298,6 +299,7 @@
 %%DATADIR%%/Definitions/kinozal-magnet.yml
 %%DATADIR%%/Definitions/kinozal.yml
 %%DATADIR%%/Definitions/korsar.yml
+%%DATADIR%%/Definitions/krazyzone-api.yml
 %%DATADIR%%/Definitions/krazyzone.yml
 %%DATADIR%%/Definitions/kufei-api.yml
 %%DATADIR%%/Definitions/kufei.yml
@@ -489,6 +491,7 @@
 %%DATADIR%%/Definitions/seedcore-api.yml
 %%DATADIR%%/Definitions/seedfile.yml
 %%DATADIR%%/Definitions/seedpool-api.yml
+%%DATADIR%%/Definitions/seeduction.yml
 %%DATADIR%%/Definitions/selezen.yml
 %%DATADIR%%/Definitions/sewerpt.yml
 %%DATADIR%%/Definitions/sextorrent-api.yml
