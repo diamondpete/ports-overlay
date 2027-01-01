@@ -1,5 +1,5 @@
 PORTNAME=	calibre
-PORTVERSION=	9.21.0
+PORTVERSION=	9.22.0
 CATEGORIES=	deskutils python
 MASTER_SITES=	https://download.calibre-ebook.com/${PORTVERSION}/
 DISTFILES=	${DISTNAME}${EXTRACT_SUFX}
@@ -90,7 +90,7 @@ USES=		cpe desktop-file-utils gettext-runtime:build gl \
 		shared-mime-info shebangfix sqlite ssl tar:xz xorg
 CPE_VENDOR=	calibre-ebook
 USE_GITHUB=	nodefault
-GH_TUPLE=	kovidgoyal:calibre-translations:5f1867d:translations \
+GH_TUPLE=	kovidgoyal:calibre-translations:b107738:translations \
 		LibreOffice:dictionaries:fe49c66:hypenation
 USE_GL=		opengl
 USE_PYQT=	pyqt6 pysip webengine qtbuilder:build sip:build
@@ -172,13 +172,14 @@ post-install:
 # renamed out of the way in pre-test.  Each entry here is a feature the port
 # cannot currently support:
 #
-#   piper	the bundled piper TTS extension is not built
-#   plugins	imports calibre_extensions.piper, so it fails for the same reason
-#   pykakasi	no port for pykakasi
-#   qt		calls JxrDecApp, a bundled JPEG-XR tool that is not built
-#   sqlite	databases/py-sqlite3 lacks enable_load_extension()
+#   browserforge	no port for browserforge
+#   piper		the bundled piper TTS extension is not built
+#   plugins		imports calibre_extensions.piper, so it fails for the same reason
+#   pykakasi		no port for pykakasi
+#   qt			calls JxrDecApp, a bundled JPEG-XR tool that is not built
+#   sqlite		databases/py-sqlite3 lacks enable_load_extension()
 #
-TEST_IGNORE?=	piper plugins pykakasi qt sqlite
+TEST_IGNORE?=	browserforge piper plugins pykakasi qt sqlite
 
 _TEST_BUILD_PY=	${STAGEDIR}${PREFIX}/lib/calibre/calibre/test_build.py
 

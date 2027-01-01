@@ -17,6 +17,6 @@
      description = 'Compile various needed calibre resources'
 -    sub_commands = ['liberation_fonts', 'mathjax', 'rapydscript', 'hyphenation', 'piper_voices']
 +    sub_commands = ['liberation_fonts', 'mathjax', 'rapydscript', 'hyphenation']
-     SYSTEM_CAMOUFOX_PATH = os.path.join(Command.RESOURCES, 'system-camoufox.json')
+     SYSTEM_CAMOUCAT_PATH = os.path.join(Command.RESOURCES, 'system-camoucat.json')
  
      def add_options(self, parser):
