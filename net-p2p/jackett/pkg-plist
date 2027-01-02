@@ -144,6 +144,7 @@
 %%DATADIR%%/Definitions/capybarabr.yml
 %%DATADIR%%/Definitions/carpathians.yml
 %%DATADIR%%/Definitions/carpt.yml
+%%DATADIR%%/Definitions/cathoderaytube.yml
 %%DATADIR%%/Definitions/catorrent.yml
 %%DATADIR%%/Definitions/ceskeforum.yml
 %%DATADIR%%/Definitions/cgpeers.yml
@@ -632,6 +633,7 @@
 %%DATADIR%%/Definitions/xxxtor.yml
 %%DATADIR%%/Definitions/yemapt.yml
 %%DATADIR%%/Definitions/yggreborn-api.yml
+%%DATADIR%%/Definitions/yoruyuki-api.yml
 %%DATADIR%%/Definitions/yts.yml
 %%DATADIR%%/Definitions/yuscene-api.yml
 %%DATADIR%%/Definitions/zamundalife.yml
